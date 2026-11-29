@@ -96,6 +96,34 @@
     return normalizar(salida);
   }
 
+  // Precios en inglés: «$7.000» → «$7,000 COP» (COP para que nadie lo lea como
+  // dólares; el número es el mismo, solo cambia cómo se escribe). Lo usan el
+  // motor (precios que arma el código) y scripts/traducir.js (los del HTML).
+  var SOLO_PRECIO = /^([−-]?)\$\s?(\d{1,3}(?:\.\d{3})*)$/;
+  function precioEnIngles(texto) {
+    var m = SOLO_PRECIO.exec(normalizar(texto));
+    if (!m) return null;
+    var numero = String(Number(m[2].replace(/\./g, ""))).replace(/\B(?=(\d{3})+$)/g, ",");
+    return m[1] + "$" + numero + " COP";
+  }
+
+  // Plantillas del diccionario («Llegaste al {0}% de descuento con {1}
+  // galletas»): se convierten en una expresión que reconoce el texto armado por
+  // el código y captura las partes variables.
+  function compilarPlantilla(clave) {
+    var partes = clave.split(/(\{\d+\})/);
+    var orden = [];
+    var fuente = "^";
+    for (var i = 0; i < partes.length; i++) {
+      var p = partes[i];
+      var v = /^\{(\d+)\}$/.exec(p);
+      // Puede quedar vacía: «galleta{1}» lleva «s» solo en plural.
+      if (v) { orden.push(Number(v[1])); fuente += "(.*?)"; }
+      else fuente += p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    return { re: new RegExp(fuente + "$"), orden: orden, fijo: clave.replace(/\{\d+\}/g, "").length };
+  }
+
   // ¿Este texto vale la pena traducirlo? Tiene que tener letras.
   function tieneLetras(texto) {
     return /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(texto);
@@ -149,13 +177,53 @@
   function Traductor(diccionario) {
     this.dic = diccionario || {};
     this.cambios = [];
+    // Las plantillas más específicas (más texto fijo) se prueban primero.
+    this.plantillas = [];
+    for (var clave in this.dic) {
+      if (/\{\d+\}/.test(clave) && typeof this.dic[clave] === "string") {
+        var p = compilarPlantilla(clave);
+        p.valor = this.dic[clave];
+        this.plantillas.push(p);
+      }
+    }
+    this.plantillas.sort(function (a, b) { return b.fijo - a.fijo; });
   }
+
+  // Busca un texto exacto en el diccionario (sin plantillas ni precios).
+  Traductor.prototype.exacto = function (clave) {
+    var valor = this.dic[clave];
+    return typeof valor === "string" && valor && valor !== clave ? valor : null;
+  };
 
   Traductor.prototype.buscar = function (texto) {
     var clave = normalizar(texto);
     if (!clave) return null;
-    var valor = this.dic[clave];
-    return typeof valor === "string" && valor && valor !== clave ? valor : null;
+    return this.exacto(clave) || precioEnIngles(clave) || this.buscarPlantilla(clave);
+  };
+
+  // Texto armado por el código: se reconoce su plantilla y se arman las partes
+  // variables traducidas si están en el diccionario (o como precio en COP).
+  Traductor.prototype.buscarPlantilla = function (clave, profundidad) {
+    profundidad = profundidad || 0;
+    if (profundidad > 2) return null; // una plantilla dentro de otra, como mucho dos niveles
+    for (var i = 0; i < this.plantillas.length; i++) {
+      var p = this.plantillas[i];
+      var m = p.re.exec(clave);
+      if (!m) continue;
+      var valores = {};
+      for (var j = 0; j < p.orden.length; j++) {
+        var parte = m[j + 1];
+        var limpia = normalizar(parte);
+        // La parte variable puede ser otra frase armada por el código («¿Qué
+        // necesitas?{0}» lleva dentro «Ya llevas {0} {1} en el carrito.»).
+        var traducida = limpia && (this.exacto(limpia) || precioEnIngles(limpia) || this.buscarPlantilla(limpia, profundidad + 1));
+        // Conserva los espacios de los bordes (« + envío gratis» → « + free delivery»).
+        var bordes = /^(\s*)[\s\S]*?(\s*)$/.exec(parte);
+        valores[p.orden[j]] = traducida ? bordes[1] + traducida + bordes[2] : parte;
+      }
+      return p.valor.replace(/\{(\d+)\}/g, function (todo, n) { return n in valores ? valores[n] : todo; });
+    }
+    return null;
   };
 
   Traductor.prototype.anotar = function (nodo, tipo, original, traducido, atributo) {
@@ -256,7 +324,7 @@
 
   var api = { CLAVE: CLAVE, IDIOMAS: IDIOMAS, OMITIR: OMITIR, normalizar: normalizar, idiomaGuardado: idiomaGuardado,
     sePuedeEntero: sePuedeEntero, canonico: canonico, tieneLetras: tieneLetras, recolectar: recolectar,
-    decodificar: decodificar, Traductor: Traductor };
+    decodificar: decodificar, precioEnIngles: precioEnIngles, Traductor: Traductor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
@@ -295,7 +363,32 @@
     }
   }
 
+  // Para lo que no está en la página (el mensaje del teléfono mal escrito,
+  // avisos): el código llama PixelIdioma.t("texto en español").
+  window.PixelIdioma = {
+    actual: function () { return idioma; },
+    t: function (texto) {
+      if (idioma !== "en" || !traductor) return texto;
+      return traductor.buscar(texto) || texto;
+    },
+  };
+
+  // Al navegar sin recargar, navegacion.js pone el título de la página nueva
+  // (en español): se vuelve a traducir.
+  var observadorTitulo = null;
+  function vigilarTitulo() {
+    var titulo = document.querySelector("title");
+    if (observadorTitulo || !titulo || typeof MutationObserver === "undefined") return;
+    observadorTitulo = new MutationObserver(function () {
+      if (idioma !== "en" || !traductor) return;
+      var traducido = traductor.exacto(normalizar(document.title));
+      if (traducido) { tituloOriginal = document.title; document.title = traducido; }
+    });
+    observadorTitulo.observe(titulo, { childList: true, characterData: true, subtree: true });
+  }
+
   function vigilar() {
+    vigilarTitulo();
     if (observador || typeof MutationObserver === "undefined") return;
     observador = new MutationObserver(function (cambios) {
       if (idioma !== "en" || !traductor) return;

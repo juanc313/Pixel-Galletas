@@ -30,7 +30,29 @@ const NO_TRADUCIR = ["Pixel Galletas", "Pixelito", "Bakery VDOGames", "Special E
   "Instagram", "Telegram", "Vercel", "Aiven", "DeepL", "Cúcuta", "Villa del Rosario", "Los Patios", "El Zulia",
   "Centro Comercial La Estrella", "La Estrella", "Norte de Santander", "@pixel_galletas", "DYME"];
 
-const CONTEXTO = "Sitio web de Pixel Galletas, una tienda pequeña de galletas tipo Nueva York con temática de " +
+// Palabras sueltas que el código mete dentro de sus plantillas («Ya llevas
+// ${n} ${"galleta" o "galletas"} en el carrito»). DeepL no las ve porque llegan
+// como partes variables: se fijan aquí, y --limpiar nunca las borra.
+const VOCABULARIO = {
+  galleta: "cookie",
+  galletas: "cookies",
+  sabor: "flavor",
+  sabores: "flavors",
+  "+ envío gratis": "+ free delivery",
+  // Contador de cada familia del catálogo (`${n} ${"sabor"/"sabores"}`): la
+  // plantilla del código es «{0} {1}», demasiado genérica, así que va precisa.
+  "{0} sabores": "{0} flavors",
+  "{0} sabor": "{0} flavor",
+  // Panel de logros, para lectores de pantalla (el filtro descarta lo que va
+  // entre paréntesis porque parece CSS).
+  "(desbloqueado)": "(unlocked)",
+  "(por conseguir)": "(still to unlock)",
+  // Carrito flotante (`${n} ${"galleta"/"galletas"} · ${total}`).
+  "{0} galletas · {1}": "{0} cookies · {1}",
+  "{0} galleta · {1}": "{0} cookie · {1}",
+};
+
+const CONTEXTO ="Sitio web de Pixel Galletas, una tienda pequeña de galletas tipo Nueva York con temática de " +
   "videojuegos en Cúcuta, Colombia. Tono cercano, alegre y claro; los textos legales en tono serio y neutral.";
 
 // ---------- Funciones compartidas con el navegador ----------
@@ -109,11 +131,12 @@ function buscarEtiqueta(nodo, nombre) {
 // eligió para inglés, «$7,000 COP» (COP para que nadie lo lea como dólares).
 const SOLO_PRECIO = /^([−-]?)\$\s?(\d{1,3}(?:\.\d{3})*)$/;
 
+// La regla vive en idioma.js (la usa también el navegador): una sola fuente.
+let motorCompartido = null;
 function precioEnIngles(texto) {
-  const m = SOLO_PRECIO.exec(texto);
-  if (!m) return null;
-  const numero = Number(m[2].replace(/\./g, ""));
-  return `${m[1]}$${numero.toLocaleString("en-US")} COP`;
+  if (!SOLO_PRECIO.test(texto)) return null;
+  motorCompartido = motorCompartido || cargarMotor();
+  return motorCompartido.precioEnIngles(texto);
 }
 
 function juntarPrecios(nodo, motor, salida) {
@@ -129,9 +152,85 @@ function juntarPrecios(nodo, motor, salida) {
   return salida;
 }
 
+// ---------- Textos que arma el código (public/js) ----------
+// El código pone textos en la página mientras se usa (mensajes del carrito,
+// Pixelito, logros, avisos). Se juntan sus cadenas en español: las fijas van
+// tal cual y las plantillas con partes variables (`Nivel ${n} · ${nombre}`)
+// se guardan como «Nivel {0} · {1}». idioma.js las reconoce y traduce las
+// partes variables que estén en el diccionario (y los precios a COP).
+const JS_EXCLUIDOS = new Set(["idioma.js", "sw.js"]);
+const RE_CADENA = /(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs;
+const RE_LETRAS = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/;
+
+function esTextoVisible(cadena) {
+  const t = cadena.replace(/\$\{[^}]*\}/g, "").trim();
+  if (!RE_LETRAS.test(t)) return false;
+  if (/^(https?:|\/|#|\.|\[|data-|aria-|--|Bearer\b)/.test(t)) return false;
+  if (/[{};=<>]|=>|\w\(|\bfunction\b|\breturn\b/.test(t)) return false;
+  if (/\d(px|rem|em|ms|vh|vw)\b|^\(.*\)$|monospace|sans-serif|system-ui/.test(t)) return false;
+  // Mensajes de WhatsApp que llegan al obrador: se quedan en español y nunca
+  // se ven en la página («¡Hola Pixel Galletas!…», *negritas*, viñetas •).
+  if (/^¡Hola Pixel Galletas!|\*[^*]+\*|^•/.test(t)) return false;
+  // Listas de clases CSS («mision mision-etapa-{0}», «calc-pieza-{0}»).
+  if (/^[a-z0-9\s-]+$/.test(t) && /[a-z]-/.test(t)) return false;
+  if (!/\s/.test(t)) {
+    if (/[-_./:@]/.test(t)) return false;              // ids, rutas, claves
+    if (/[a-z][A-Z]/.test(t)) return false;             // camelCase
+    if (/^[A-Z]{2,}$/.test(t)) return false;            // GET, POST, COP…
+    if (!/^[A-ZÁÉÍÓÚÑ¡¿]/.test(t)) return false;        // palabra suelta en minúscula: clave
+    if (/^(Escape|Enter|Tab|Space|Backspace|Home|End|Token|Arrow\w+)$/.test(t)) return false; // teclas y claves
+  }
+  return true;
+}
+
+// Una plantilla solo sirve si tiene al menos 5 letras fijas: «{0} {1}» o
+// «{0}: {1}» confundirían al motor con cualquier texto («Nivel {0} · {1}» sí).
+function plantillaUtil(plantilla) {
+  const letras = plantilla.replace(/\{\d+\}/g, "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || [];
+  return letras.length >= 5;
+}
+
+function juntarTextosJs(motor, salida) {
+  const carpeta = path.join(PUBLICO, "js");
+  for (const archivo of fs.readdirSync(carpeta).filter((f) => f.endsWith(".js") && !JS_EXCLUIDOS.has(f)).sort()) {
+    const codigo = fs.readFileSync(path.join(carpeta, archivo), "utf8")
+      .replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    let m;
+    while ((m = RE_CADENA.exec(codigo))) {
+      const cadena = m[2].replace(/\\n/g, " ").replace(/\\(["'`\\])/g, "$1");
+      if (!esTextoVisible(cadena)) continue;
+      if (m[1] === "`" && /\$\{/.test(cadena)) {
+        let i = 0;
+        const plantilla = motor.normalizar(cadena.replace(/\$\{[^}]*\}/g, () => `{${i++}}`));
+        if (plantillaUtil(plantilla)) salida.plantillas.add(plantilla);
+      } else {
+        salida.textos.add(motor.normalizar(cadena));
+      }
+    }
+  }
+  return salida;
+}
+
+// ---------- Mensajes que manda el servidor (src) ----------
+// Errores y avisos de la API que la página muestra tal cual («No encontramos
+// un pedido con ese número y teléfono…», «Credenciales inválidas»).
+const RE_MENSAJE_API = /\b(?:error|mensaje)\s*:\s*"([^"\\]{8,})"/g;
+
+function juntarMensajesServidor(motor, salida, carpeta = path.join(RAIZ, "src")) {
+  for (const entrada of fs.readdirSync(carpeta, { withFileTypes: true })) {
+    const ruta = path.join(carpeta, entrada.name);
+    if (entrada.isDirectory()) { juntarMensajesServidor(motor, salida, ruta); continue; }
+    if (!entrada.name.endsWith(".js")) continue;
+    let m;
+    const codigo = fs.readFileSync(ruta, "utf8");
+    while ((m = RE_MENSAJE_API.exec(codigo))) salida.textos.add(motor.normalizar(m[1]));
+  }
+  return salida;
+}
+
 // ---------- Juntar los textos del sitio ----------
 function juntarTextos(motor) {
-  const salida = { textos: new Set(), conFormato: new Set(), precios: new Set() };
+  const salida = { textos: new Set(), conFormato: new Set(), precios: new Set(), plantillas: new Set() };
   const paginas = fs.readdirSync(PUBLICO).filter((f) => f.endsWith(".html") && !EXCLUIDAS.has(f)).sort();
   for (const pagina of paginas) {
     const arbol = analizar(fs.readFileSync(path.join(PUBLICO, pagina), "utf8"));
@@ -144,6 +243,8 @@ function juntarTextos(motor) {
     motor.recolectar(cuerpo, salida);
     juntarPrecios(cuerpo, motor, salida.precios);
   }
+  juntarTextosJs(motor, salida);
+  juntarMensajesServidor(motor, salida);
   return { salida, paginas };
 }
 
@@ -165,7 +266,14 @@ function aPeticion(texto, conFormato) {
   const html = conFormato
     ? texto.split(/(<\/?[a-z]+>)/).map((parte, i) => (i % 2 ? parte : escapar(parte))).join("")
     : escapar(texto);
-  return protegerNombres(html);
+  // Las partes variables de una plantilla ({0}, {1}…) tampoco se traducen.
+  return protegerNombres(html).replace(/\{(\d+)\}/g, '<span translate="no">{$1}</span>');
+}
+
+// Una plantilla traducida tiene que conservar todas sus partes variables.
+function mismasVariables(original, traducido) {
+  const variables = (t) => (t.match(/\{\d+\}/g) || []).sort().join(",");
+  return variables(original) === variables(traducido);
 }
 
 function deRespuesta(html, conFormato, motor) {
@@ -219,7 +327,8 @@ async function principal() {
   const motor = cargarMotor();
   const { salida, paginas } = juntarTextos(motor);
   const existente = fs.existsSync(DICCIONARIO) ? JSON.parse(fs.readFileSync(DICCIONARIO, "utf8")) : {};
-  const todos = [...[...salida.textos].map((t) => [t, false]), ...[...salida.conFormato].map((t) => [t, true])];
+  // Las plantillas son texto plano (sin etiquetas): van como los textos.
+  const todos = [...[...salida.textos, ...salida.plantillas].map((t) => [t, false]), ...[...salida.conFormato].map((t) => [t, true])];
   const pendientes = todos
     .filter(([t]) => !(t in existente) && !NO_TRADUCIR.includes(t))
     .map(([texto, conFormato]) => ({ texto, conFormato, peticion: aPeticion(texto, conFormato) }));
@@ -233,7 +342,8 @@ async function principal() {
   // Precios sueltos: se convierten aquí mismo, sin DeepL ni clave.
   const precios = [...salida.precios].filter((p) => !(p in existente));
   console.log(`Precios sueltos por convertir a «$X,XXX COP»: ${precios.length}`);
-  const enUso = new Set([...todos.map(([t]) => t), ...salida.precios]);
+  const enUso = new Set([...todos.map(([t]) => t), ...salida.precios, ...Object.keys(VOCABULARIO)]);
+  const vocabularioNuevo = Object.keys(VOCABULARIO).filter((k) => !(k in existente));
   const sobrantes = Object.keys(existente).filter((k) => !enUso.has(k));
   const limpiar = args.includes("--limpiar");
   if (sobrantes.length) {
@@ -251,9 +361,10 @@ async function principal() {
   const diccionario = { ...existente };
   if (limpiar) for (const k of sobrantes) delete diccionario[k];
   for (const p of precios) diccionario[p] = precioEnIngles(p);
+  for (const k of vocabularioNuevo) diccionario[k] = VOCABULARIO[k];
   const lote = pendientes.slice(0, limite);
   if (!lote.length) {
-    if ((limpiar && sobrantes.length) || precios.length) fs.writeFileSync(DICCIONARIO, JSON.stringify(diccionario, null, 2) + "\n");
+    if ((limpiar && sobrantes.length) || precios.length || vocabularioNuevo.length) fs.writeFileSync(DICCIONARIO, JSON.stringify(diccionario, null, 2) + "\n");
     console.log(precios.length ? `\nListo: ${precios.length} precios convertidos. No hay textos nuevos para DeepL.` : "\nNo hay nada nuevo que traducir.");
     return;
   }
@@ -265,7 +376,11 @@ async function principal() {
   let hechos = 0;
   for (const grupo of enGrupos(lote)) {
     const respuestas = await pedirDeepL(grupo.map((g) => g.peticion), clave);
-    grupo.forEach((g, k) => { diccionario[g.texto] = deRespuesta(respuestas[k], g.conFormato, motor); });
+    grupo.forEach((g, k) => {
+      const traducido = deRespuesta(respuestas[k], g.conFormato, motor);
+      if (!mismasVariables(g.texto, traducido)) { console.log(`  (se descarta, perdió una parte variable: ${g.texto.slice(0, 60)})`); return; }
+      diccionario[g.texto] = traducido;
+    });
     hechos += grupo.length;
     // Se guarda después de cada grupo: si algo falla, no se pierde lo traducido.
     fs.writeFileSync(DICCIONARIO, JSON.stringify(diccionario, null, 2) + "\n");
@@ -279,4 +394,5 @@ if (require.main === module) {
   principal().catch((e) => { console.error(`\nError: ${e.message}`); process.exitCode = 1; });
 }
 
-module.exports = { analizar, decodificarHtml, aPeticion, deRespuesta, protegerNombres, juntarTextos, cargarMotor, precioEnIngles, NO_TRADUCIR };
+module.exports = { analizar, decodificarHtml, aPeticion, deRespuesta, protegerNombres, juntarTextos, cargarMotor, precioEnIngles,
+  esTextoVisible, plantillaUtil, mismasVariables, NO_TRADUCIR };

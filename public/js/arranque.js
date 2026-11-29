@@ -138,12 +138,17 @@ document.addEventListener("DOMContentLoaded", function () {
 // de teléfono del sitio (pedido y consulta de estado). El evento "invalid" no
 // burbujea, por eso se escucha en captura.
 var MENSAJE_TELEFONO = "Escribe tu número de WhatsApp: de 7 a 15 dígitos (ej. 300 123 4567).";
+// Este mensaje no está en la página (lo muestra el navegador): en inglés lo
+// traduce idioma.js con PixelIdioma.t. Sin idioma.js queda en español.
+function enIdioma(texto) {
+  return window.PixelIdioma ? window.PixelIdioma.t(texto) : texto;
+}
 document.addEventListener("invalid", function (e) {
   var campo = e.target;
   if (!campo || campo.type !== "tel") return;
   campo.setCustomValidity("");
-  if (campo.validity.valueMissing) campo.setCustomValidity("Escribe tu número de WhatsApp.");
-  else if (!campo.validity.valid) campo.setCustomValidity(MENSAJE_TELEFONO);
+  if (campo.validity.valueMissing) campo.setCustomValidity(enIdioma("Escribe tu número de WhatsApp."));
+  else if (!campo.validity.valid) campo.setCustomValidity(enIdioma(MENSAJE_TELEFONO));
 }, true);
 document.addEventListener("input", function (e) {
   // Al corregir, se borra el mensaje para que el navegador vuelva a revisar.

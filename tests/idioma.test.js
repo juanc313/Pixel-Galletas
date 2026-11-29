@@ -162,3 +162,50 @@ test("Idioma: en inglés todo precio dice COP (nadie lo confunde con dólares)",
     assert.ok(!/\d pesos\b/.test(valor), `«pesos» en vez de COP: ${valor.slice(0, 70)}`);
   }
 });
+
+test("Idioma: reconoce los textos que arma el código y traduce sus partes variables", () => {
+  const t = new Traductor({
+    "Nivel {0} · {1}": "Level {0} · {1}",
+    "Catálogo": "Catalog",
+    "Llegaste al {0}% de descuento con {1} galletas.": "You reached {0}% off with {1} cookies.",
+    "{0} ahora cuesta {1} (antes {2}).": "{0} now costs {1} (was {2}).",
+  });
+  assert.equal(t.buscar("Nivel 01 · Catálogo"), "Level 01 · Catalog", "la parte variable también se traduce");
+  assert.equal(t.buscar("Llegaste al 5% de descuento con 12 galletas."), "You reached 5% off with 12 cookies.");
+  assert.equal(t.buscar("Pixel Monster ahora cuesta $ 8.000 (antes $ 7.000)."), "Pixel Monster now costs $8,000 COP (was $7,000 COP).");
+  assert.equal(t.buscar("Un texto cualquiera"), null, "lo que no coincide queda igual");
+});
+
+test("Idioma: los precios que arma el código también pasan a COP (mismo número)", () => {
+  const t = new Traductor({});
+  assert.equal(t.buscar("$ 8.000"), "$8,000 COP");
+  assert.equal(t.buscar("−$ 2.000"), "−$2,000 COP");
+  assert.equal(traducir.precioEnIngles("$ 79.800"), contexto.module.exports.precioEnIngles("$ 79.800"), "script y navegador usan la misma regla");
+});
+
+test("Traducir: del código solo junta textos para el visitante (no WhatsApp al obrador ni clases CSS)", () => {
+  assert.equal(traducir.esTextoVisible("Tu carrito está vacío: agrega galletas primero."), true);
+  assert.equal(traducir.esTextoVisible("Agotado"), true);
+  assert.equal(traducir.esTextoVisible("¡Hola Pixel Galletas! Quiero hacer un pedido"), false, "lo lee el obrador, en español");
+  assert.equal(traducir.esTextoVisible("*Total:* ${total}"), false);
+  assert.equal(traducir.esTextoVisible("mision mision-etapa-${n}"), false);
+  assert.equal(traducir.esTextoVisible("GET"), false);
+  assert.equal(traducir.esTextoVisible("${w}px Rubik, system-ui, sans-serif"), false);
+  assert.equal(traducir.plantillaUtil("{0} {1}"), false, "demasiado genérica: confundiría al motor");
+  assert.equal(traducir.plantillaUtil("{0}: {1}"), false);
+  assert.equal(traducir.plantillaUtil("Nivel {0} · {1}"), true, "«Nivel 01 · Catálogo» sí se traduce");
+  assert.equal(traducir.plantillaUtil("Solo quedan {0} de {1}"), true);
+  assert.equal(traducir.mismasVariables("Solo quedan {0} de {1}", "Only {0} of {1} left"), true);
+  assert.equal(traducir.mismasVariables("Solo quedan {0} de {1}", "Only {0} left"), false);
+});
+
+test("Idioma: traduce una frase armada dentro de otra (Pixelito y el carrito)", () => {
+  const t = new Traductor({
+    "¡Aquí estoy! 🍪 ¿Qué necesitas?{0}": "Here I am! 🍪 What do you need?{0}",
+    "Ya llevas {0} {1} en el carrito.": "You already have {0} {1} in your cart.",
+    galletas: "cookies",
+  });
+  assert.equal(t.buscar("¡Aquí estoy! 🍪 ¿Qué necesitas? Ya llevas 2 galletas en el carrito."),
+    "Here I am! 🍪 What do you need? You already have 2 cookies in your cart.");
+  assert.equal(t.buscar("¡Aquí estoy! 🍪 ¿Qué necesitas?"), "Here I am! 🍪 What do you need?", "sin carrito, la parte queda vacía");
+});
