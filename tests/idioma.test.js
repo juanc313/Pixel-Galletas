@@ -209,3 +209,38 @@ test("Idioma: traduce una frase armada dentro de otra (Pixelito y el carrito)", 
     "Here I am! 🍪 What do you need? You already have 2 cookies in your cart.");
   assert.equal(t.buscar("¡Aquí estoy! 🍪 ¿Qué necesitas?"), "Here I am! 🍪 What do you need?", "sin carrito, la parte queda vacía");
 });
+
+test("Traducir: de los sabores solo toma las descripciones (los nombres son de marca)", () => {
+  const motor = traducir.cargarMotor();
+  const respuesta = [
+    { nombre_sabor: "Pixel Monster", descripcion: "Galleta con  cobertura\nde chocolate blanco." },
+    { nombre_sabor: "Pixel Sin Texto", descripcion: null },
+    { nombre_sabor: "Pixel Vacío", descripcion: "   " },
+  ];
+  const d = traducir.descripcionesDeSabores(respuesta, motor);
+  assert.deepEqual([...d], ["Galleta con cobertura de chocolate blanco."]);
+  assert.deepEqual([...traducir.descripcionesDeSabores({ productos: respuesta }, motor)], [...d], "también si viene envuelta");
+  assert.equal(traducir.descripcionesDeSabores({ error: "x" }, motor).size, 0);
+});
+
+test("Idioma: el manifest en inglés es la misma app (mismo id, íconos y direcciones)", () => {
+  const es = JSON.parse(leer("public/manifest.json"));
+  const en = JSON.parse(leer("public/manifest-en.json"));
+  assert.equal(en.lang, "en");
+  for (const campo of ["name", "short_name", "id", "start_url", "scope", "display", "theme_color", "background_color"]) {
+    assert.equal(en[campo], es[campo], `${campo} debe ser igual o el teléfono vería otra app`);
+  }
+  assert.deepEqual(en.icons, es.icons);
+  assert.deepEqual(en.shortcuts.map((a) => a.url), es.shortcuts.map((a) => a.url));
+  assert.deepEqual(en.screenshots.map((c) => c.src), es.screenshots.map((c) => c.src));
+  assert.notEqual(en.description, es.description);
+  assert.match(leer("public/js/idioma.js"), /\/manifest-en\.json/);
+});
+
+test("Idioma: la página sin conexión carga el motor y lo tiene guardado para usarse sin red", () => {
+  assert.match(leer("public/offline.html"), /<script src="\/js\/idioma\.js"><\/script>\s*<\/head>/);
+  const basicos = leer("public/sw.js").match(/const BASICOS = \[([\s\S]*?)\];/)[1];
+  for (const url of ["/js/idioma.js", "/i18n/en.json", "/manifest-en.json"]) {
+    assert.ok(basicos.includes(`"${url}"`), `${url} debe estar precacheado`);
+  }
+});

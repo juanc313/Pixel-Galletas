@@ -406,8 +406,16 @@
     observador.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
   }
 
+  // App instalable: en inglés se ofrece el manifest con los textos en inglés.
+  // Mismo nombre e id ("/"), así sigue siendo la misma app y no una segunda.
+  function pintarManifest() {
+    var enlace = document.querySelector('link[rel="manifest"]');
+    if (enlace) enlace.setAttribute("href", idioma === "en" ? "/manifest-en.json" : "/manifest.json");
+  }
+
   function aplicar() {
     pintarBoton();
+    pintarManifest();
     if (idioma === "es") {
       if (traductor) traductor.restaurar();
       if (tituloOriginal !== null) document.title = tituloOriginal;

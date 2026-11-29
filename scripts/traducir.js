@@ -22,8 +22,8 @@ const vm = require("vm");
 const RAIZ = path.join(__dirname, "..");
 const PUBLICO = path.join(RAIZ, "public");
 const DICCIONARIO = path.join(PUBLICO, "i18n", "en.json");
-// La página sin conexión entra en la fase 4 (junto con la app instalable).
-const EXCLUIDAS = new Set(["_fotos-dyme.html", "offline.html"]);
+// _fotos-dyme.html es una página interna de fotos, sin textos para clientes.
+const EXCLUIDAS = new Set(["_fotos-dyme.html"]);
 
 // Nombres propios que se quedan igual en inglés.
 const NO_TRADUCIR = ["Pixel Galletas", "Pixelito", "Bakery VDOGames", "Special Edition", "Nequi", "WhatsApp",
@@ -228,6 +228,37 @@ function juntarMensajesServidor(motor, salida, carpeta = path.join(RAIZ, "src"))
   return salida;
 }
 
+// ---------- Sabores de la base de datos ----------
+// Los sabores no están en el código: los trae la página desde la API. Se leen
+// de la lista pública del sitio publicado (la misma que ve cualquier visitante),
+// así el script no necesita la base de datos ni sus contraseñas. Los nombres
+// («Pixel Monster») son de marca y se quedan igual; solo se traducen las
+// descripciones. Si se agrega un sabor, basta con volver a correr el script.
+const API_SABORES = "https://pixel-galletas.vercel.app/api/productos";
+
+function descripcionesDeSabores(respuesta, motor) {
+  const lista = Array.isArray(respuesta) ? respuesta : (respuesta && (respuesta.productos || respuesta.data)) || [];
+  const descripciones = new Set();
+  for (const p of lista) {
+    const d = motor.normalizar(String((p && p.descripcion) || ""));
+    if (motor.tieneLetras(d)) descripciones.add(d);
+  }
+  return descripciones;
+}
+
+async function juntarSabores(motor, salida, url = API_SABORES) {
+  try {
+    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!r.ok) throw new Error(`respondió ${r.status}`);
+    const descripciones = descripcionesDeSabores(await r.json(), motor);
+    for (const d of descripciones) salida.textos.add(d);
+    return descripciones.size;
+  } catch (e) {
+    console.log(`(No se pudieron leer los sabores de ${url}: ${e.message}. Se sigue sin ellos.)`);
+    return null;
+  }
+}
+
 // ---------- Juntar los textos del sitio ----------
 function juntarTextos(motor) {
   const salida = { textos: new Set(), conFormato: new Set(), precios: new Set(), plantillas: new Set() };
@@ -326,6 +357,7 @@ async function principal() {
 
   const motor = cargarMotor();
   const { salida, paginas } = juntarTextos(motor);
+  const sabores = await juntarSabores(motor, salida);
   const existente = fs.existsSync(DICCIONARIO) ? JSON.parse(fs.readFileSync(DICCIONARIO, "utf8")) : {};
   // Las plantillas son texto plano (sin etiquetas): van como los textos.
   const todos = [...[...salida.textos, ...salida.plantillas].map((t) => [t, false]), ...[...salida.conFormato].map((t) => [t, true])];
@@ -335,6 +367,7 @@ async function principal() {
   const caracteres = pendientes.reduce((s, p) => s + p.texto.length, 0);
 
   console.log(`Páginas revisadas: ${paginas.length} (${paginas.join(", ")})`);
+  if (sabores !== null) console.log(`Descripciones de sabores (desde la API): ${sabores}`);
   console.log(`Textos encontrados: ${todos.length} (${salida.conFormato.size} con formato)`);
   console.log(`Ya traducidos en en.json: ${todos.filter(([t]) => t in existente).length}`);
   console.log(`Nombres propios que no se traducen: ${todos.filter(([t]) => NO_TRADUCIR.includes(t)).length}`);
@@ -345,7 +378,9 @@ async function principal() {
   const enUso = new Set([...todos.map(([t]) => t), ...salida.precios, ...Object.keys(VOCABULARIO)]);
   const vocabularioNuevo = Object.keys(VOCABULARIO).filter((k) => !(k in existente));
   const sobrantes = Object.keys(existente).filter((k) => !enUso.has(k));
-  const limpiar = args.includes("--limpiar");
+  // Sin la lista de sabores, --limpiar borraría sus descripciones: no se limpia.
+  const limpiar = args.includes("--limpiar") && sabores !== null;
+  if (args.includes("--limpiar") && sabores === null) console.log("(--limpiar se omite: sin los sabores borraría sus traducciones.)");
   if (sobrantes.length) {
     console.log(`(En en.json hay ${sobrantes.length} textos que ya no aparecen en las páginas; ` +
       `${limpiar && !ensayo ? "se borran" : "se dejan, usa --limpiar para borrarlos"}.)`);
@@ -395,4 +430,4 @@ if (require.main === module) {
 }
 
 module.exports = { analizar, decodificarHtml, aPeticion, deRespuesta, protegerNombres, juntarTextos, cargarMotor, precioEnIngles,
-  esTextoVisible, plantillaUtil, mismasVariables, NO_TRADUCIR };
+  esTextoVisible, plantillaUtil, mismasVariables, descripcionesDeSabores, NO_TRADUCIR };

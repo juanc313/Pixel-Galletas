@@ -930,5 +930,18 @@
   "No tienes permisos para realizar esta acción": "You do not have permission to perform this action",
   "No se pudo verificar el rol del usuario": "The user's role could not be verified.",
   "Token no proporcionado. Inicia sesión primero.": "Token not provided. Please log in first.",
-  "Token inválido o expirado": "Invalid or expired token"
+  "Token inválido o expirado": "Invalid or expired token",
+  "Sin conexión · Pixel Galletas": "Offline · Pixel Galletas",
+  "Pixelito dormido mientras vuelve la conexión": "Pixelito, fast asleep while the internet connection comes back",
+  "Sin conexión": "Offline",
+  "No hay conexión a internet": "No internet connection",
+  "Para ver el catálogo y hacer tu pedido necesitas estar conectado.": "You need to be online to view the catalog and place your order.",
+  "Tu carrito sigue guardado en este dispositivo: cuando vuelva la conexión lo encuentras tal como lo dejaste.": "Your shopping cart is still saved on this device: when your connection returns, you’ll find it just as you left it.",
+  "Reintentar": "Try again",
+  "Galleta con cobertura de chocolate blanco y toque azul monstruo.": "A cookie covered in white chocolate with a touch of monster blue.",
+  "Galleta red velvet con cobertura de chocolate blanco.": "Red velvet cookie with white chocolate coating.",
+  "Galleta de chocolate con chips de cacao y galleta Biscolata.": "Chocolate cookie with cacao chips and Biscolata cookie.",
+  "Fusión de arequipe con leche Klim, M&M y chocolate blanco.": "A fusion of arequipe (dulce de leche), Klim milk, M&Ms and white chocolate.",
+  "Fusión de red velvet y monster en una galleta bicolor.": "A fusion of red velvet and Monster in a two-tone cookie.",
+  "Edición especial: todos nuestros sabores combinados.": "Special Edition: all our flavors combined."
 }
