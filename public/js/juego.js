@@ -19,6 +19,7 @@
 // raras. Si la sección sale de pantalla, la ronda se detiene y sigue al volver.
 
 import { urlWhatsApp } from "./config.js";
+import { enIngles, EN } from "./textos-en.js";
 
 export const DURACION_MS = 30000;
 export const PUNTOS_POR_GALLETA = 10;
@@ -214,8 +215,9 @@ function iniciarJuego(doc = document) {
     }
     if (marcador.final) marcador.final.hidden = false;
     if (marcador.wa) {
-      marcador.wa.href = urlWhatsApp(
-        `¡Hola Pixel Galletas! Jugué «Atrapa la galleta» en su web y quedé en el rango ${rango.nombre} con ${puntos} puntos 🎮🍪`
+      marcador.wa.href = urlWhatsApp(enIngles()
+        ? EN.juego(rango.nombre, puntos)
+        : `¡Hola Pixel Galletas! Jugué «Atrapa la galleta» en su web y quedé en el rango ${rango.nombre} con ${puntos} puntos 🎮🍪`
       );
     }
     decir(`${rango.nota} Para volver a intentarlo, pulsa «Otra ronda».`);

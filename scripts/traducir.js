@@ -158,7 +158,8 @@ function juntarPrecios(nodo, motor, salida) {
 // tal cual y las plantillas con partes variables (`Nivel ${n} · ${nombre}`)
 // se guardan como «Nivel {0} · {1}». idioma.js las reconoce y traduce las
 // partes variables que estén en el diccionario (y los precios a COP).
-const JS_EXCLUIDOS = new Set(["idioma.js", "sw.js"]);
+// textos-en.js ya está en inglés (mensajes de WhatsApp e imágenes).
+const JS_EXCLUIDOS = new Set(["idioma.js", "sw.js", "textos-en.js"]);
 const RE_CADENA = /(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs;
 const RE_LETRAS = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/;
 

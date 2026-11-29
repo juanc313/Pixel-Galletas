@@ -244,3 +244,74 @@ test("Idioma: la página sin conexión carga el motor y lo tiene guardado para u
     assert.ok(basicos.includes(`"${url}"`), `${url} debe estar precacheado`);
   }
 });
+
+test("Idioma: de un cuadro de texto traduce el ejemplo, nunca lo que escribió el cliente", () => {
+  const atributos = { placeholder: "Ej: sin nueces" };
+  const escrito = texto("Ej: sin nueces");
+  const cuadro = {
+    nodeType: 1, tagName: "TEXTAREA", childNodes: [escrito],
+    attributes: [{ name: "placeholder", value: atributos.placeholder }],
+    hasAttribute: (n) => n in atributos, getAttribute: (n) => atributos[n], setAttribute: (n, v) => { atributos[n] = v; },
+  };
+  const t = new Traductor({ "Ej: sin nueces": "Ex: no nuts" });
+  t.traducir(cuadro);
+  assert.equal(atributos.placeholder, "Ex: no nuts");
+  assert.equal(escrito.nodeValue, "Ej: sin nueces", "el contenido del cuadro es del cliente");
+  const { textos } = recolectar(el("FORM", [cuadro]));
+  assert.ok(textos.has("Ej: sin nueces"), "el script junta el ejemplo para DeepL");
+  assert.equal(textos.size, 1);
+});
+
+// ---------- Mensajes de WhatsApp y textos para compartir en inglés ----------
+// Simula idioma.js en inglés: el diccionario traduce solo lo que conoce.
+async function enInglesDurante(prueba) {
+  const antes = globalThis.PixelIdioma;
+  const dic = { "Recoger en el C.C. La Estrella": "Pick up at La Estrella Shopping Center", Torneo: "Tournament" };
+  globalThis.PixelIdioma = { actual: () => "en", t: (s) => dic[s] || s };
+  try { await prueba(); } finally { if (antes === undefined) delete globalThis.PixelIdioma; else globalThis.PixelIdioma = antes; }
+}
+
+test("Inglés: el mensaje del pedido sale en inglés con los mismos datos y precios en COP", async () => {
+  const { textoPedido, Pedido } = await import("../public/js/pedidos.js");
+  const p = new Pedido({ id: 7, cliente_nombre: "Laura", cliente_telefono: "3001234567", entrega: "recoger", envio: 0,
+    total: "16000", descuento: "0", notas: "sin nueces", detalles: [{ nombre_sabor: "Pixel Monster", precio_unitario: "8000", cantidad: 2 }] });
+  const espanol = textoPedido(p);
+  assert.match(espanol, /¡Nuevo pedido Pixel Galletas!/, "sin idioma.js sigue en español");
+  await enInglesDurante(() => {
+    const texto = textoPedido(p, "https://pixel-galletas.vercel.app/s/monster.html");
+    for (const parte of ["*New Pixel Galletas order!* #7", "*Customer:* Laura", "*Phone:* 3001234567",
+      "*Delivery:* Pick up at La Estrella Shopping Center — free", "• 2 × Pixel Monster — $16,000 COP",
+      "*Total:* $16,000 COP", "*Notes:* sin nueces", "Photo: https://pixel-galletas.vercel.app/s/monster.html"]) {
+      assert.ok(texto.includes(parte), parte);
+    }
+    assert.doesNotMatch(texto, /Cliente|Teléfono|Entrega|gratis/);
+  });
+});
+
+test("Inglés: cotización, contacto, Pixelito y victoria también cambian", async () => {
+  const { mensajeCotizacion } = await import("../public/js/pedidos-grandes.js");
+  const { enlazarContacto } = await import("../public/js/contacto.js");
+  const { textoVictoria } = await import("../public/js/mision.js");
+  const { EN, precioEn } = await import("../public/js/textos-en.js");
+  await enInglesDurante(() => {
+    const cot = mensajeCotizacion({ cantidad: 100, ocasion: "Torneo", fecha: "2026-12-15", zona: "Cúcuta", nombre: "Andrés" }, true);
+    for (const parte of ["I'm Andrés", "100 cookies", "Occasion: Tournament", "December 15, 2026", "Cúcuta", "can you have them ready"]) {
+      assert.ok(cot.includes(parte), parte);
+    }
+    const elementos = {};
+    enlazarContacto({ getElementById: (id) => (elementos[id] ??= { id, href: "", textContent: "" }) });
+    assert.ok(decodeURIComponent(elementos["link-whatsapp"].href).includes("I'd like to place an order"));
+    assert.ok(decodeURIComponent(elementos["link-caja-mensual"].href).includes("monthly box"));
+    assert.equal(textoVictoria("https://pixel.example"), "🏆 Mission complete! My Pixel Galletas just arrived 🍪. Get yours at https://pixel.example");
+  });
+  assert.match(EN.pixelito, /Pixelito sent me/);
+  assert.equal(precioEn(42000), "$42,000 COP");
+  assert.equal(precioEn(-3000), "−$3,000 COP");
+  assert.equal(EN.comboGalletas(1), "1 cookie");
+});
+
+test("Traducir: los textos ya en inglés (textos-en.js) no se mandan a DeepL", () => {
+  const { salida } = traducir.juntarTextos(traducir.cargarMotor());
+  const todos = [...salida.textos, ...salida.plantillas];
+  assert.ok(!todos.some((t) => /Pixelito sent me|Mission complete|place an order/.test(t)));
+});

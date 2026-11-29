@@ -1,5 +1,6 @@
 import { ApiClient, Sesion } from "./api.js";
 import { CONTACTO, urlWhatsApp } from "./config.js";
+import { enIngles, EN, precioEn } from "./textos-en.js";
 import { idVisita } from "./analitica.js";
 import { escucharGlobal } from "./registro-global.js";
 import { sonar, efectoDeNivel } from "./sonidos.js";
@@ -582,6 +583,8 @@ export function urlFotoDePedido(pedido, origen) {
 
 // Texto del pedido para enviarlo por WhatsApp.
 export function textoPedido(pedido, urlFoto) {
+  // Con el sitio en inglés el mensaje sale en inglés (el obrador también lo lee).
+  if (enIngles()) return EN.pedido(pedido, { urlFoto, zona: ENTREGAS[pedido.entrega], combo: comboDe(pedido.detalles) });
   const lineas = [
     `*¡Nuevo pedido Pixel Galletas!* #${pedido.id}`,
     "",
@@ -1017,7 +1020,12 @@ class PedidoVista {
   #confirmar(pedido) {
     this.mensaje(`¡Pedido #${pedido.id} registrado! Total ${pesos(pedido.total)}. Lo horneamos por encargo: acordamos contigo el día de entrega.`, false);
     const enlace = this.$("btn-whatsapp-pedido");
-    enlace.href = urlWhatsApp(textoPedido(pedido, urlFotoDePedido(pedido, globalThis.location?.origin)));
+    const armarEnlace = () => { enlace.href = urlWhatsApp(textoPedido(pedido, urlFotoDePedido(pedido, globalThis.location?.origin))); };
+    armarEnlace();
+    // Si cambia de idioma antes de enviarlo, el mensaje (y la foto) se rehacen.
+    this.alCambiarIdioma && globalThis.removeEventListener?.("idioma-cambiado", this.alCambiarIdioma);
+    this.alCambiarIdioma = () => { armarEnlace(); this.#prepararFotoPedido(pedido); };
+    globalThis.addEventListener?.("idioma-cambiado", this.alCambiarIdioma);
     this.#prepararFotoPedido(pedido);
     // Marcador de "¡Nivel completado!": lo que el cliente logró con su pedido.
     const galletas = pedido.detalles.reduce((s, d) => s + d.cantidad, 0);
@@ -1378,7 +1386,8 @@ export class CalculadoraCombos {
     ctx.fillText("PIXEL GALLETAS", ancho / 2, 190);
     ctx.font = chico;
     ctx.fillStyle = "#F5B41F";
-    ctx.fillText("DE LA PANTALLA A TU PALADAR", ancho / 2, 245);
+    const ingles = enIngles();
+    ctx.fillText(ingles ? EN.comboLema : "DE LA PANTALLA A TU PALADAR", ancho / 2, 245);
 
     ctx.fillStyle = "#F5902F";
     ctx.font = '700 44px "Cifras Pixel", Silkscreen, monospace';
@@ -1386,10 +1395,10 @@ export class CalculadoraCombos {
 
     ctx.fillStyle = "#F5B41F";
     ctx.font = '700 104px "Cifras Pixel", Silkscreen, monospace';
-    ctx.fillText(pesos(combo.precio), ancho / 2, 540);
+    ctx.fillText(ingles ? precioEn(combo.precio) : pesos(combo.precio), ancho / 2, 540);
     ctx.font = chico;
     ctx.fillStyle = "rgba(255, 243, 220, .7)";
-    ctx.fillText(`${especiales + sabores.length} galletas`, ancho / 2, 600);
+    ctx.fillText(ingles ? EN.comboGalletas(especiales + sabores.length) : `${especiales + sabores.length} galletas`, ancho / 2, 600);
 
     // Lo que lleva, agrupado por sabor para que quepa en una línea por tipo.
     const conteo = new Map();
@@ -1407,7 +1416,7 @@ export class CalculadoraCombos {
     ctx.textAlign = "center";
     ctx.font = chico;
     ctx.fillStyle = "#FFF3DC";
-    ctx.fillText("PÍDELO POR WHATSAPP", ancho / 2, 1140);
+    ctx.fillText(ingles ? EN.comboPide : "PÍDELO POR WHATSAPP", ancho / 2, 1140);
     ctx.fillStyle = "#F5902F";
     ctx.font = '700 48px "Cifras Pixel", Silkscreen, monospace';
     ctx.fillText("313 783 9935", ancho / 2, 1200);
@@ -1416,7 +1425,7 @@ export class CalculadoraCombos {
     ctx.fillText(location.host, ancho / 2, 1265);
 
     const texto = [
-      `${combo.nombre} · ${pesos(combo.precio)}`,
+      `${combo.nombre} · ${ingles ? precioEn(combo.precio) : pesos(combo.precio)}`,
       lineas.join(" · "),
       "Pixel Galletas · Cúcuta",
       location.origin,

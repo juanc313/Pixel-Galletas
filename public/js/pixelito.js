@@ -18,6 +18,7 @@ import {
 } from "./pedidos.js";
 import { MINIMO_GALLETAS, diasDeAviso } from "./pedidos-grandes.js";
 import { CONTACTO, urlWhatsApp } from "./config.js";
+import { enIngles, EN } from "./textos-en.js";
 import { Sesion } from "./api.js";
 import { sonar } from "./sonidos.js";
 import { resumenStats, statsDe, idSabor, BARRAS_STATS, STATS_MAX } from "./stats-sabores.js";
@@ -640,7 +641,8 @@ class PixelitoVista {
       return undefined;
     }
     if (opcion.whatsapp) {
-      window.open(urlWhatsApp(opcion.whatsapp, CONTACTO.whatsapp), "_blank", "noopener");
+      // Con el sitio en inglés, el saludo sale en inglés.
+      window.open(urlWhatsApp(enIngles() ? EN.pixelito : opcion.whatsapp, CONTACTO.whatsapp), "_blank", "noopener");
       return this.decir("inicio");
     }
     return undefined;

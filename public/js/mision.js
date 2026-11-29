@@ -1,3 +1,4 @@
+import { enIngles, EN } from "./textos-en.js";
 // ============================================================================
 // El pedido como misión
 // ----------------------------------------------------------------------------
@@ -39,6 +40,7 @@ export function misionDe(pedido) {
 // Texto para presumir la entrega. No lleva número de pedido, nombre ni teléfono:
 // se comparte con quien sea y no puede filtrar nada del pedido.
 export function textoVictoria(origen = globalThis.location?.origin || "") {
+  if (enIngles()) return EN.victoria(origen);
   const enlace = origen ? ` Pide las tuyas en ${origen}` : "";
   return `🏆 ¡Misión cumplida! Ya llegaron mis Pixel Galletas 🍪.${enlace}`;
 }

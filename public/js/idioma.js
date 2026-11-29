@@ -258,7 +258,11 @@
     if (!nodo) return;
     if (nodo.nodeType === 3) { this.traducirTexto(nodo); return; }
     if (nodo.nodeType !== 1) return;
-    if (OMITIR[nodo.tagName] || atributo(nodo, "translate") === "no") return;
+    if (atributo(nodo, "translate") === "no") return;
+    // Un cuadro de texto: lo que escribe el cliente nunca se toca, pero su
+    // ejemplo (placeholder) sí se traduce.
+    if (nodo.tagName === "TEXTAREA") { this.traducirAtributos(nodo); return; }
+    if (OMITIR[nodo.tagName]) return;
     this.traducirAtributos(nodo);
     if (sePuedeEntero(nodo)) {
       var traducido = this.buscar(canonico(nodo));
@@ -306,11 +310,13 @@
       if (tieneLetras(t)) salida.textos.add(t);
       return salida;
     }
-    if (nodo.nodeType !== 1 || OMITIR[nodo.tagName] || atributo(nodo, "translate") === "no") return salida;
+    if (nodo.nodeType !== 1 || atributo(nodo, "translate") === "no") return salida;
+    if (OMITIR[nodo.tagName] && nodo.tagName !== "TEXTAREA") return salida;
     for (var i = 0; i < ATRIBUTOS.length; i++) {
       var valor = atributo(nodo, ATRIBUTOS[i]);
       if (valor && tieneLetras(valor)) salida.textos.add(normalizar(valor));
     }
+    if (nodo.tagName === "TEXTAREA") return salida; // su contenido es del cliente
     if (sePuedeEntero(nodo)) {
       var c = canonico(nodo);
       // Las letras se cuentan sin las etiquetas («<span>◐</span>» no tiene texto).
@@ -332,7 +338,11 @@
   var raiz = document.documentElement;
   var idioma = idiomaGuardado(window.localStorage);
   var traductor = null;
+  // Título de la pestaña: el español que había y el inglés que se puso. Al
+  // volver al español solo se restaura si sigue el inglés que puso este código
+  // (si se navegó a otra página, su título ya es el correcto).
   var tituloOriginal = null;
+  var tituloTraducido = null;
   var cargando = null;
   var observador = null;
 
@@ -382,7 +392,7 @@
     observadorTitulo = new MutationObserver(function () {
       if (idioma !== "en" || !traductor) return;
       var traducido = traductor.exacto(normalizar(document.title));
-      if (traducido) { tituloOriginal = document.title; document.title = traducido; }
+      if (traducido) { tituloOriginal = document.title; tituloTraducido = traducido; document.title = traducido; }
     });
     observadorTitulo.observe(titulo, { childList: true, characterData: true, subtree: true });
   }
@@ -418,7 +428,7 @@
     pintarManifest();
     if (idioma === "es") {
       if (traductor) traductor.restaurar();
-      if (tituloOriginal !== null) document.title = tituloOriginal;
+      if (tituloOriginal !== null && document.title === tituloTraducido) document.title = tituloOriginal;
       raiz.lang = "es";
       raiz.classList.remove("traduciendo");
       return Promise.resolve();
@@ -426,9 +436,10 @@
     return cargarDiccionario().then(function (dic) {
       if (idioma !== "en") return; // cambió de idea mientras cargaba
       if (!traductor) traductor = new Traductor(dic);
-      if (tituloOriginal === null) tituloOriginal = document.title;
+      // Se toma el título de AHORA: el de antes puede ser de otra página.
+      tituloOriginal = document.title;
       var titulo = traductor.buscar(tituloOriginal);
-      if (titulo) document.title = titulo;
+      if (titulo) { tituloTraducido = titulo; document.title = titulo; }
       traductor.traducir(document.body);
       raiz.lang = "en";
       raiz.classList.remove("traduciendo");
@@ -440,7 +451,11 @@
     if (IDIOMAS.indexOf(nuevo) < 0 || nuevo === idioma) return;
     idioma = nuevo;
     try { localStorage.setItem(CLAVE, idioma); } catch (e) { /* modo privado: solo esta visita */ }
-    aplicar();
+    // Avisa al resto del código (enlaces de WhatsApp ya armados) cuando el
+    // diccionario ya está listo para usarse.
+    aplicar().then(function () {
+      try { window.dispatchEvent(new CustomEvent("idioma-cambiado", { detail: idioma })); } catch (e) { /* navegador antiguo */ }
+    });
   }
 
   // El botón vive en la barra, que sobrevive a la navegación sin recargar:

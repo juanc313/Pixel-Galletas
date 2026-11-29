@@ -3,6 +3,7 @@
 // venta en el chat. Un encargo con poco tiempo no se bloquea: se avisa y se
 // deja escribir, porque el dueño es quien sabe si alcanza a hornearlo.
 import { urlWhatsApp } from "./config.js";
+import { enIngles, EN } from "./textos-en.js";
 
 export const MINIMO_GALLETAS = 24;
 
@@ -42,6 +43,7 @@ export function avisoDePlazo(cantidad, fecha, hoy = new Date()) {
 }
 
 export function mensajeCotizacion({ cantidad, ocasion, fecha, zona, nombre }, justo = false) {
+  if (enIngles()) return EN.cotizacion({ cantidad, ocasion, fecha: fechaLocal(fecha), zona, nombre }, justo);
   const fechaTexto = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric" })
     .format(fechaLocal(fecha));
   const lineas = [

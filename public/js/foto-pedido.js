@@ -10,6 +10,7 @@
 // adjuntarla a mano en WhatsApp Web.
 
 import { fotoDeSabor } from "./sabores.js";
+import { enIngles, EN } from "./textos-en.js";
 
 const ANCHO = 1080;
 const MARGEN = 48;
@@ -123,7 +124,7 @@ export async function dibujarFotoPedido(pedido, { doc = globalThis.document } = 
   ctx.fillText("PIXEL GALLETAS", MARGEN + 170, 110);
   ctx.fillStyle = COLORES.acento;
   ctx.font = letraTexto(40, 700);
-  ctx.fillText(`Pedido #${pedido.id}`, MARGEN + 172, 165);
+  ctx.fillText(enIngles() ? EN.fotoPedido(pedido.id) : `Pedido #${pedido.id}`, MARGEN + 172, 165);
   ctx.fillRect(MARGEN, ALTO_CABECERA - 26, ANCHO - MARGEN * 2, 6);
 
   // Una tarjeta por sabor: foto y "2 × Monster".
@@ -145,10 +146,10 @@ export async function dibujarFotoPedido(pedido, { doc = globalThis.document } = 
   const yPie = lienzo.height - ALTO_PIE + 40;
   ctx.fillStyle = COLORES.suave;
   ctx.font = letraTexto(32, 500);
-  if (items.length > visibles.length) ctx.fillText(`y ${items.length - visibles.length} sabores más (ver el mensaje)`, MARGEN, yPie - 4);
+  if (items.length > visibles.length) ctx.fillText(enIngles() ? EN.fotoMas(items.length - visibles.length) : `y ${items.length - visibles.length} sabores más (ver el mensaje)`, MARGEN, yPie - 4);
   ctx.fillStyle = COLORES.tinta;
   ctx.font = letraTexto(52, 800);
-  ctx.fillText(`Total ${pesos(pedido.total)}`, MARGEN, yPie + 60);
+  ctx.fillText(enIngles() ? EN.fotoTotal(pedido.total) : `Total ${pesos(pedido.total)}`, MARGEN, yPie + 60);
   ctx.fillStyle = COLORES.suave;
   ctx.font = letraTexto(30, 500);
   ctx.textAlign = "right";

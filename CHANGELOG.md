@@ -6,6 +6,35 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.15 · Hello, gamer
+*28 de noviembre de 2026*
+
+- **Todo el sitio en inglés:** el botón **ES · EN**, junto a «Acceso», cambia
+  el idioma al instante y lo recuerda en este navegador. Funciona en las
+  nueve páginas, con el mismo enlace de siempre.
+- **Hasta lo que aparece después:** el carrito, Pixelito, los logros, la
+  memoria 8 bits, el panel de música, los avisos de los formularios, los
+  errores del servidor (inicio de sesión, consulta de pedido) y las
+  descripciones de los sabores también salen en inglés.
+- **WhatsApp también en inglés:** si el cliente tiene el sitio en inglés, el
+  mensaje del pedido, la cotización de pedidos grandes, los botones de
+  contacto, el saludo de Pixelito y el del minijuego se envían en inglés. La
+  foto del pedido, la imagen para compartir un combo y el «¡Misión cumplida!»
+  también salen en inglés.
+- **Precios sin confusiones:** en inglés se escriben «$8,000 COP», para que
+  nadie los confunda con dólares. Los valores son los mismos.
+- **La app instalable y la página sin conexión** también hablan inglés, y esa
+  página se traduce aunque no haya internet.
+- **Los nombres no se tocan:** Pixel Galletas, Pixelito, los nombres de los
+  sabores y las canciones se quedan como son.
+- **Textos legales:** la política de privacidad y los términos en inglés
+  avisan que, si hay diferencias, vale la versión en español.
+- La traducción la hace DeepL con un script que se corre en el computador del
+  dueño. La clave nunca sale de ahí y el sitio solo lee el diccionario ya
+  traducido, que admite correcciones a mano.
+
+---
+
 ## 1.14.9 · Parche «Cielo para todos»
 *27 de noviembre de 2026*
 

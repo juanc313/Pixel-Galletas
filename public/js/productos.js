@@ -228,7 +228,9 @@ class ProductosVista {
       const medidor = document.createElement("span");
       medidor.className = "ficha-medidor";
       medidor.setAttribute("role", "img");
-      medidor.setAttribute("aria-label", `${barra.nombre}: ${s[barra.clave]} de ${STATS_MAX}`);
+      // «puntos» le da a la plantilla letras propias: así idioma.js la reconoce
+      // sin confundirla con cualquier «algo: algo de algo».
+      medidor.setAttribute("aria-label", `${barra.nombre}: ${s[barra.clave]} de ${STATS_MAX} puntos`);
       for (let i = 1; i <= STATS_MAX; i++) {
         const bloque = document.createElement("i");
         if (i <= s[barra.clave]) bloque.className = "lleno";
