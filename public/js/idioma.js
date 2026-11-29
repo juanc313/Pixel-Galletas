@@ -32,21 +32,73 @@
     }
   }
 
+  // Estas funciones solo usan nodeType, tagName, childNodes, nodeValue y
+  // attributes: sirven igual con el DOM del navegador y con el árbol que arma
+  // scripts/traducir.js en Node. Así las claves del diccionario salen
+  // idénticas en los dos lados (una sola fuente de verdad).
+  function elementosDentro(elemento, lista) {
+    lista = lista || [];
+    var hijos = elemento.childNodes || [];
+    for (var i = 0; i < hijos.length; i++) {
+      if (hijos[i].nodeType === 1) { lista.push(hijos[i]); elementosDentro(hijos[i], lista); }
+    }
+    return lista;
+  }
+
+  function atributo(el, nombre) {
+    var lista = el.attributes || [];
+    for (var i = 0; i < lista.length; i++) if (lista[i].name === nombre) return lista[i].value;
+    return null;
+  }
+
   // ¿Se puede traducir este elemento de una sola vez (con su formato adentro)?
   // Solo si sus hijos son formato simple: sin id, sin controles de formulario
   // y sin data-*. Si no, se traduce texto por texto para no romper el código
   // que tiene guardados esos hijos (contadores, botones, etc.).
   function sePuedeEntero(elemento) {
-    if (!elemento.children || !elemento.children.length) return false;
-    var hijos = elemento.querySelectorAll("*");
+    var hijos = elementosDentro(elemento);
+    if (!hijos.length) return false;
+    // Tiene que ser un párrafo de verdad: con texto propio entre las etiquetas
+    // («Paga en <b>efectivo</b>»). Una lista de enlaces o un título con su
+    // descripción al lado son textos separados, y se traducen mejor uno a uno
+    // (si no, DeepL los mezcla: «Cookies Pixel Boxes How It Works»).
+    var textoPropio = false;
+    var directos = elemento.childNodes || [];
+    for (var k = 0; k < directos.length; k++) {
+      if (directos[k].nodeType === 3 && tieneLetras(directos[k].nodeValue)) { textoPropio = true; break; }
+    }
+    if (!textoPropio) return false;
     for (var i = 0; i < hijos.length; i++) {
       var h = hijos[i];
-      if (!EN_LINEA.test(h.tagName) || h.id) return false;
-      for (var j = 0; j < h.attributes.length; j++) {
-        if (h.attributes[j].name.indexOf("data-") === 0) return false;
+      if (!EN_LINEA.test(h.tagName) || atributo(h, "id")) return false;
+      var lista = h.attributes || [];
+      for (var j = 0; j < lista.length; j++) {
+        if (lista[j].name.indexOf("data-") === 0) return false;
       }
     }
     return true;
+  }
+
+  // Forma canónica de un párrafo con formato: su texto con las etiquetas
+  // simples y SIN atributos («pago en <b>efectivo</b>»). Es la clave del
+  // diccionario: no depende de cómo escriba cada navegador los atributos.
+  function canonico(elemento) {
+    var salida = "";
+    var hijos = elemento.childNodes || [];
+    for (var i = 0; i < hijos.length; i++) {
+      var h = hijos[i];
+      if (h.nodeType === 3) salida += h.nodeValue;
+      else if (h.nodeType === 1) {
+        var tag = h.tagName.toLowerCase();
+        salida += tag === "br" ? "<br>" : "<" + tag + ">" + canonico(h) + "</" + tag + ">";
+      }
+    }
+    return normalizar(salida);
+  }
+
+  // ¿Este texto vale la pena traducirlo? Tiene que tener letras.
+  function tieneLetras(texto) {
+    return /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(texto);
   }
 
   // Entidades que DeepL puede dejar escritas en el texto traducido.
@@ -138,10 +190,10 @@
     if (!nodo) return;
     if (nodo.nodeType === 3) { this.traducirTexto(nodo); return; }
     if (nodo.nodeType !== 1) return;
-    if (OMITIR[nodo.tagName] || nodo.getAttribute("translate") === "no") return;
+    if (OMITIR[nodo.tagName] || atributo(nodo, "translate") === "no") return;
     this.traducirAtributos(nodo);
     if (sePuedeEntero(nodo)) {
-      var traducido = this.buscar(nodo.innerHTML);
+      var traducido = this.buscar(canonico(nodo));
       var fragmento = traducido && construir(nodo, traducido, nodo.ownerDocument);
       if (fragmento) {
         var originales = Array.prototype.slice.call(nodo.childNodes);
@@ -175,7 +227,35 @@
     return true;
   }
 
-  var api = { CLAVE: CLAVE, IDIOMAS: IDIOMAS, normalizar: normalizar, idiomaGuardado: idiomaGuardado, sePuedeEntero: sePuedeEntero,
+  // Recorre un árbol igual que Traductor.traducir, pero en vez de traducir
+  // junta los textos en español: lo usa scripts/traducir.js para saber qué
+  // pedirle a DeepL. Devuelve { textos: Set, conFormato: Set }.
+  function recolectar(nodo, salida) {
+    salida = salida || { textos: new Set(), conFormato: new Set() };
+    if (!nodo) return salida;
+    if (nodo.nodeType === 3) {
+      var t = normalizar(nodo.nodeValue);
+      if (tieneLetras(t)) salida.textos.add(t);
+      return salida;
+    }
+    if (nodo.nodeType !== 1 || OMITIR[nodo.tagName] || atributo(nodo, "translate") === "no") return salida;
+    for (var i = 0; i < ATRIBUTOS.length; i++) {
+      var valor = atributo(nodo, ATRIBUTOS[i]);
+      if (valor && tieneLetras(valor)) salida.textos.add(normalizar(valor));
+    }
+    if (sePuedeEntero(nodo)) {
+      var c = canonico(nodo);
+      // Las letras se cuentan sin las etiquetas («<span>◐</span>» no tiene texto).
+      if (tieneLetras(c.replace(/<[^>]+>/g, ""))) { salida.conFormato.add(c); return salida; }
+      return salida;
+    }
+    var hijos = nodo.childNodes || [];
+    for (var j = 0; j < hijos.length; j++) recolectar(hijos[j], salida);
+    return salida;
+  }
+
+  var api = { CLAVE: CLAVE, IDIOMAS: IDIOMAS, OMITIR: OMITIR, normalizar: normalizar, idiomaGuardado: idiomaGuardado,
+    sePuedeEntero: sePuedeEntero, canonico: canonico, tieneLetras: tieneLetras, recolectar: recolectar,
     decodificar: decodificar, Traductor: Traductor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;

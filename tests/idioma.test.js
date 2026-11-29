@@ -13,7 +13,8 @@ const leer = (ruta) => fs.readFileSync(path.join(raiz, ruta), "utf8");
 // módulos): se ejecuta aparte, sin document, y deja sus funciones en module.
 const contexto = { module: { exports: {} } };
 vm.runInNewContext(leer("public/js/idioma.js"), contexto);
-const { normalizar, idiomaGuardado, sePuedeEntero, decodificar, Traductor } = contexto.module.exports;
+const { normalizar, idiomaGuardado, sePuedeEntero, canonico, recolectar, decodificar, Traductor } = contexto.module.exports;
+const traducir = require("../scripts/traducir.js");
 
 const PAGINAS = ["index.html", "privacidad.html", "terminos.html", "historia-marca.html", "preguntas-gamer.html",
   "memoria-8bit.html", "seguimiento-pedido.html", "combo-personalizado.html", "404.html"];
@@ -69,14 +70,34 @@ test("Idioma: al volver al español respeta lo que otro código cambió mientras
   assert.equal(estado.nodeValue, "Estado", "lo que no cambió vuelve al español");
 });
 
+// Nodos mínimos con la misma forma que usan el navegador y scripts/traducir.js.
+const el = (tagName, hijos = [], attributes = []) => ({ nodeType: 1, tagName, attributes, childNodes: hijos });
+
 test("Idioma: solo traduce un párrafo entero si sus hijos son formato simple", () => {
-  const hijo = (tagName, id = "", atributos = []) => ({ tagName, id, attributes: atributos });
-  const elemento = (hijos) => ({ children: hijos, querySelectorAll: () => hijos });
-  assert.equal(sePuedeEntero(elemento([hijo("B"), hijo("A")])), true);
-  assert.equal(sePuedeEntero(elemento([hijo("SPAN", "carrito-contador")])), false, "un hijo con id lo usa el código");
-  assert.equal(sePuedeEntero(elemento([hijo("BUTTON")])), false);
-  assert.equal(sePuedeEntero(elemento([hijo("SPAN", "", [{ name: "data-pista" }])])), false);
-  assert.equal(sePuedeEntero(elemento([])), false, "sin hijos se traduce como texto");
+  assert.equal(sePuedeEntero(el("P", [texto("Hola "), el("B", [texto("x")]), el("A", [texto("y")])])), true);
+  assert.equal(sePuedeEntero(el("A", [el("SPAN", [], [{ name: "id", value: "carrito-contador" }])])), false, "un hijo con id lo usa el código");
+  assert.equal(sePuedeEntero(el("P", [el("BUTTON")])), false);
+  assert.equal(sePuedeEntero(el("P", [el("SPAN", [], [{ name: "data-pista", value: "1" }])])), false);
+  assert.equal(sePuedeEntero(el("P", [texto("solo texto")])), false, "sin hijos elemento se traduce como texto");
+});
+
+test("Idioma: la clave de un párrafo con formato no depende de los atributos", () => {
+  const conEnlace = el("P", [texto("Lee la "), el("A", [texto("política")], [{ name: "href", value: "/privacidad.html" }]), texto(".\n ")]);
+  assert.equal(canonico(conEnlace), "Lee la <a>política</a>.");
+  assert.equal(canonico(el("P", [texto("Uno"), el("BR"), texto("dos")])), "Uno<br>dos");
+});
+
+test("Idioma: junta los textos a traducir y salta íconos y lo marcado translate=\"no\"", () => {
+  const pagina = el("BODY", [
+    el("H1", [texto("  Hola   mundo ")]),
+    el("BUTTON", [el("SPAN", [texto("◐")])], [{ name: "aria-label", value: "Cambiar tema" }]),
+    el("BUTTON", [texto("ES")], [{ name: "translate", value: "no" }]),
+    el("P", [texto("Paga en "), el("B", [texto("efectivo")])]),
+    el("SCRIPT", [texto("var nada = 'no se traduce';")]),
+  ]);
+  const { textos, conFormato } = recolectar(pagina);
+  assert.deepEqual([...textos].sort(), ["Cambiar tema", "Hola mundo"]);
+  assert.deepEqual([...conFormato], ["Paga en <b>efectivo</b>"]);
 });
 
 test("Idioma: el diccionario es JSON válido, con claves ya normalizadas", () => {
@@ -99,5 +120,45 @@ test("Idioma: cada página trae el botón ES/EN junto a Acceso y carga el motor 
     assert.match(html.slice(boton - 200, boton + 300), /translate="no"/, `${pagina}: el botón no se traduce`);
     assert.match(html, /<script src="\/js\/arranque\.js"><\/script>\s*<script src="\/js\/idioma\.js"><\/script>/,
       `${pagina}: idioma.js va en el <head>, sin defer, después de arranque.js`);
+  }
+});
+
+test("Traducir: el analizador de HTML lee entidades, etiquetas vacías y texto crudo", () => {
+  const arbol = traducir.analizar('<p class="x">M&amp;M <b>rico</b><br>fin</p><script>if (a < b) x();</script><img alt="Logo &gt; nada">');
+  const [p, script, img] = arbol.childNodes;
+  assert.equal(p.tagName, "P");
+  assert.equal(p.childNodes[0].nodeValue, "M&M ", "&amp; se lee como &");
+  assert.equal(p.childNodes[2].tagName, "BR");
+  assert.equal(script.childNodes[0].nodeValue, "if (a < b) x();", "el script no se confunde con etiquetas");
+  assert.equal(img.attributes[0].value, "Logo > nada");
+});
+
+test("Traducir: protege los nombres propios y escapa los símbolos antes de enviar a DeepL", () => {
+  const peticion = traducir.aPeticion("Galletas M&M de Pixel Galletas", false);
+  assert.match(peticion, /M&amp;M/);
+  assert.match(peticion, /<span translate="no">Pixel Galletas<\/span>/);
+  assert.equal(traducir.aPeticion("Paga en <b>efectivo</b>", true), "Paga en <b>efectivo</b>", "las etiquetas simples quedan");
+});
+
+test("Traducir: limpia la respuesta de DeepL (sin span de nombres y texto sin entidades)", () => {
+  const motor = traducir.cargarMotor();
+  assert.equal(traducir.deRespuesta('M&amp;M cookies from <span translate="no">Pixel Galletas</span>', false, motor), "M&M cookies from Pixel Galletas");
+  assert.equal(traducir.deRespuesta("Pay in <b>cash</b>", true, motor), "Pay in <b>cash</b>", "con formato se conserva el HTML");
+});
+
+test("Traducir: los precios sueltos pasan a «$X,XXX COP» sin DeepL", () => {
+  assert.equal(traducir.precioEnIngles("$7.000"), "$7,000 COP");
+  assert.equal(traducir.precioEnIngles("$ 79.800"), "$79,800 COP");
+  assert.equal(traducir.precioEnIngles("−$ 0"), "−$0 COP");
+  assert.equal(traducir.precioEnIngles("Desde $7.000"), null, "con palabras va a DeepL, no a esta regla");
+});
+
+test("Idioma: en inglés todo precio dice COP (nadie lo confunde con dólares)", () => {
+  const dic = JSON.parse(leer("public/i18n/en.json"));
+  for (const valor of Object.values(dic)) {
+    for (const m of valor.matchAll(/$s?d[d,]*/g)) {
+      assert.equal(valor.slice(m.index + m[0].length, m.index + m[0].length + 4), " COP", `precio sin COP: ${valor.slice(0, 70)}`);
+    }
+    assert.ok(!/\d pesos\b/.test(valor), `«pesos» en vez de COP: ${valor.slice(0, 70)}`);
   }
 });

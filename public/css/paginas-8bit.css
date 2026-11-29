@@ -80,3 +80,10 @@ body.pagina-8bit .legal .legal-vigencia { margin: 0 0 var(--s-7); font-family: v
   .memoria-tablero { gap: var(--s-2); }
   .memoria-carta { font-size: var(--t-lg); }
 }
+
+/* Aviso en términos y privacidad: la traducción al inglés es una cortesía y
+   prevalece el español. Solo se ve con la página en inglés (idioma.js pone
+   lang="en" en <html>). */
+.aviso-traduccion { display: none; }
+:root[lang="en"] .aviso-traduccion { display: block; margin: 0 0 var(--s-6); padding: var(--s-3) var(--s-4);
+  background: var(--pantalla); box-shadow: var(--px-3-suave); color: var(--suave); }
