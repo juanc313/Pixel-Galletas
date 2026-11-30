@@ -6,6 +6,24 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.17.1 · Parche «Portero con memoria»
+*30 de noviembre de 2026*
+
+- **Los límites de intentos ahora se cumplen también en Vercel:** iniciar
+  sesión (10 intentos cada 15 minutos), crear cuenta (5 por hora), hacer
+  pedidos (20 por hora) y consultar el estado (30 cada 15 minutos). Antes
+  cada servidor de Vercel llevaba su propia cuenta y la olvidaba al apagarse;
+  ahora la cuenta vive en la base de datos y es la misma para todos.
+- **Sin datos personales nuevos:** en la base no se guarda la dirección IP,
+  sino una huella cifrada que no se puede revertir, y cada registro se borra
+  solo cuando pasa su tiempo.
+- **Nunca bloquea por error:** si la base de datos fallara, las peticiones
+  pasan como siempre; un problema técnico no puede impedir un pedido.
+- En el computador (y en las pruebas) los límites siguen contando en memoria,
+  como antes.
+- Requiere la tabla nueva `limites_tasa` en Aiven: se crea con
+  `npm run actualizar-base`.
+
 ## 1.17 · Menú de bolsillo
 *30 de noviembre de 2026*
 

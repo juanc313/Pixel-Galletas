@@ -232,3 +232,16 @@ CREATE TABLE IF NOT EXISTS carrito_items (
   CONSTRAINT fk_carrito_producto FOREIGN KEY (producto_id)
     REFERENCES productos (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Límites de intentos compartidos (login, registro, pedidos, consulta de
+-- estado). En Vercel la API corre en varios servidores a la vez y cada uno
+-- olvidaba su cuenta al apagarse: aquí la cuenta es una sola para todos.
+-- `clave` es una huella SHA-256 (no la dirección IP) y cada fila caduca sola:
+-- `reinicio` es el momento (en milisegundos) en que el contador vuelve a cero.
+CREATE TABLE IF NOT EXISTS limites_tasa (
+  clave     CHAR(64) NOT NULL,
+  contador  INT UNSIGNED NOT NULL,
+  reinicio  BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (clave),
+  KEY idx_limites_reinicio (reinicio)
+) ENGINE=InnoDB;
