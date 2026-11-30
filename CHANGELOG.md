@@ -6,6 +6,20 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.16.1 · Parche «Termómetro de idiomas»
+*30 de noviembre de 2026*
+
+- **¿Cuántos visitantes extranjeros llegan?** La medición propia del sitio
+  ahora cuenta cuántas visitas ven el sitio en inglés, cuántas cambian a
+  inglés y cuántas vuelven a español, en cualquier página.
+- **En el panel:** debajo del resumen de la medición aparece la línea
+  «Idioma: … visitas vieron el sitio en inglés · … lo cambiaron a inglés ·
+  … volvieron a español». Sirve para decidir con datos si vale la pena un
+  tercer idioma.
+- Igual que el resto de la medición: sin cookies, sin servicios de terceros
+  y con el número al azar de la visita, nunca con nombres ni teléfonos. La
+  política de privacidad lo menciona entre los datos anónimos.
+
 ## 1.16 · Pasaporte gamer
 *30 de noviembre de 2026*
 

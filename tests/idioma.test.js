@@ -375,3 +375,11 @@ test("Idioma: cada página trae el globo con la lista de idiomas y sus banderas"
   assert.match(motor, /closest\("\[data-idioma-opcion\]"\)/, "elegir una opción cambia el idioma");
   assert.match(motor, /e\.key === "Escape"/, "Escape cierra la lista");
 });
+
+test("Idioma: mide el cambio de idioma y la visita en inglés con la medición propia", () => {
+  const motor = leer("public/js/idioma.js");
+  assert.match(motor, /medir\(idioma === "en" \? "idioma_ingles" : "idioma_espanol"\)/);
+  assert.match(motor, /fetch\("\/api\/eventos"/, "a la misma API del sitio, sin terceros");
+  assert.match(motor, /pixel_galletas_visita_ingles/, "la visita en inglés se cuenta una vez por visita");
+  assert.doesNotMatch(motor, /document\.cookie/, "sin cookies");
+});

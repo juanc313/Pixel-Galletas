@@ -383,6 +383,42 @@
     }
   }
 
+  // Medición del idioma (misma medición propia de analitica.js: sin cookies ni
+  // terceros, solo el número al azar de la visita en sessionStorage). Se mide
+  // aquí y no en analitica.js porque el idioma se cambia en cualquier página.
+  //   idioma_ingles / idioma_espanol: alguien cambió el idioma.
+  //   visita_ingles: una visita vio el sitio en inglés (una vez por visita).
+  // Nunca interrumpe nada: si falla, se pierde el dato y ya.
+  function idVisita() {
+    try {
+      var clave = "pixel_galletas_visita";
+      var guardada = sessionStorage.getItem(clave);
+      if (guardada) return guardada;
+      var bytes = crypto.getRandomValues(new Uint8Array(8));
+      var nueva = Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      sessionStorage.setItem(clave, nueva);
+      return nueva;
+    } catch (e) { return null; }
+  }
+  function medir(evento) {
+    try {
+      var cuerpo = { evento: evento };
+      var visita = idVisita();
+      if (visita) cuerpo.visita = visita;
+      fetch("/api/eventos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true })
+        .catch(function () {});
+    } catch (e) { /* sin red o navegador antiguo */ }
+  }
+  function medirVisitaEnIngles() {
+    // Sin conexión (página offline) no se marca: se contará cuando vuelva la red.
+    if (idioma !== "en" || navigator.onLine === false) return;
+    try {
+      if (sessionStorage.getItem("pixel_galletas_visita_ingles") === "1") return;
+      sessionStorage.setItem("pixel_galletas_visita_ingles", "1");
+    } catch (e) { return; } // sin sessionStorage contaría cada página como una visita nueva
+    medir("visita_ingles");
+  }
+
   // Lista de idiomas del globo: se abre y se cierra como la del tema.
   function abrirListaIdiomas(abrir, devolverFoco) {
     var panel = document.getElementById("idioma-panel");
@@ -476,6 +512,8 @@
     if (IDIOMAS.indexOf(nuevo) < 0 || nuevo === idioma) return;
     idioma = nuevo;
     try { localStorage.setItem(CLAVE, idioma); } catch (e) { /* modo privado: solo esta visita */ }
+    medir(idioma === "en" ? "idioma_ingles" : "idioma_espanol");
+    medirVisitaEnIngles();
     // Avisa al resto del código (enlaces de WhatsApp ya armados) cuando el
     // diccionario ya está listo para usarse.
     aplicar().then(function () {
@@ -514,6 +552,8 @@
     if (panel && !panel.hidden) abrirListaIdiomas(false);
   }, { passive: true });
 
+  // Quien llega con el inglés ya elegido (de otra visita) también cuenta.
+  medirVisitaEnIngles();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar);
   else aplicar();
 })();

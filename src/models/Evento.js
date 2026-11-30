@@ -13,6 +13,10 @@ const EVENTOS = {
   sabor_visto: "Una tarjeta de sabor entró en pantalla",
   carrito_agregar: "Agregó una galleta al carrito",
   checkout_iniciado: "Empezó a llenar los datos de entrega",
+  // Idioma (los manda idioma.js): ¿cuántos visitantes extranjeros llegan?
+  idioma_ingles: "Cambió el sitio a inglés",
+  idioma_espanol: "Volvió el sitio a español",
+  visita_ingles: "Una visita vio el sitio en inglés (una vez por visita)",
 };
 
 class Evento {
@@ -93,6 +97,12 @@ class Evento {
         abandono: agregaron ? Math.max(0, Math.round(((agregaron - confirmaron) / agregaron) * 100)) : 0,
       },
       pedidos: { cantidad: Number(pedidos[0].total) || 0, dinero: Number(pedidos[0].dinero) || 0 },
+      // Visitas distintas: alguien que cambia de idioma varias veces cuenta una vez.
+      idiomas: {
+        visitas_en_ingles: visitas.visita_ingles?.size ?? 0,
+        visitas_que_cambiaron_a_ingles: visitas.idioma_ingles?.size ?? 0,
+        visitas_que_volvieron_a_espanol: visitas.idioma_espanol?.size ?? 0,
+      },
       sabores: [...sabores.values()]
         .map((s) => ({ ...s, nombre: nombres.get(s.producto_id) || "Sabor retirado del catálogo" }))
         .sort((a, b) => b.vistos + b.agregados - (a.vistos + a.agregados)),

@@ -487,3 +487,19 @@ test("Panel: un correo o un sabor repetido da 409 con mensaje claro, no «Error 
   assert.equal(conObjeto.estado, 400);
   assert.equal(conObjeto.datos.error, "descripcion debe ser texto");
 });
+
+// ---------- 1.16.1: medición del idioma ----------
+test("Medición: cuenta las visitas que ven el sitio en inglés y los cambios de idioma", async () => {
+  const antes = (await llamar("GET", "/api/eventos/resumen", null, tokAdmin)).datos.idiomas;
+  for (const [evento, visita] of [
+    ["visita_ingles", "idiomaA1b2c3d4"], ["idioma_ingles", "idiomaA1b2c3d4"], ["idioma_ingles", "idiomaA1b2c3d4"],
+    ["idioma_espanol", "idiomaA1b2c3d4"], ["visita_ingles", "idiomaE5f6a7b8"],
+  ]) {
+    assert.equal((await llamar("POST", "/api/eventos", { evento, visita })).estado, 201, evento);
+  }
+  const { datos } = await llamar("GET", "/api/eventos/resumen", null, tokAdmin);
+  assert.equal(datos.idiomas.visitas_en_ingles - antes.visitas_en_ingles, 2);
+  assert.equal(datos.idiomas.visitas_que_cambiaron_a_ingles - antes.visitas_que_cambiaron_a_ingles, 1, "cambiar dos veces en la misma visita cuenta una");
+  assert.equal(datos.idiomas.visitas_que_volvieron_a_espanol - antes.visitas_que_volvieron_a_espanol, 1);
+  assert.equal((await llamar("POST", "/api/eventos", { evento: "idioma_klingon" })).estado, 400, "solo los eventos de la lista");
+});

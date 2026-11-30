@@ -92,6 +92,16 @@ export class ResumenVista {
       `Últimos ${resumen.dias} días · ${e.visitas_que_agregaron} visitas agregaron al carrito · ` +
       `${e.visitas_que_confirmaron} confirmaron un pedido (abandono ${e.abandono}%) · ` +
       `${resumen.pedidos.cantidad} pedidos por ${pesos(resumen.pedidos.dinero)}`;
+    // Idioma: cuántas visitas vieron el sitio en inglés (para decidir si vale
+    // la pena otro idioma). Si el servidor es viejo y no lo manda, no se pinta.
+    const idiomas = resumen.idiomas;
+    const lineaIdioma = this.$("resumen-idiomas");
+    if (lineaIdioma) {
+      lineaIdioma.textContent = idiomas
+        // Una sola plantilla (sin «+»): idioma.js traduce frases enteras.
+        ? `Idioma: ${idiomas.visitas_en_ingles} ${idiomas.visitas_en_ingles === 1 ? "visita vio" : "visitas vieron"} el sitio en inglés · ${idiomas.visitas_que_cambiaron_a_ingles} lo cambiaron a inglés · ${idiomas.visitas_que_volvieron_a_espanol} volvieron a español`
+        : "";
+    }
 
     const lista = this.$("lista-analitica");
     lista.replaceChildren();
