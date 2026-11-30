@@ -6,6 +6,24 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.15.2 · Parche «A plena luz»
+*30 de noviembre de 2026*
+
+- **Se ve dónde escribes:** en el tema claro, los campos del formulario
+  muestran un borde verde al llegar con el teclado. Antes no se notaba en qué
+  campo estabas.
+- **Letras que se leen sobre papel:** en el tema claro, el texto naranja
+  (precios, enlaces como «Ver todas las preguntas →», títulos de las páginas
+  legales) y el verde de los enlaces pasan a un tono más oscuro, con el
+  contraste mínimo recomendado para leer sin esfuerzo.
+- **Botones más legibles:** los botones naranjas y el de WhatsApp del tema
+  claro usan un fondo un poco más oscuro para que la letra blanca resalte.
+- **Botones desplegables y «Saltar al contenido»:** en el tema claro llevaban
+  letra crema sobre naranja; ahora llevan la tinta azul.
+- **«Hecho en Cúcuta»:** la pegatina de la portada usa un rojo un poco más
+  oscuro, en los dos temas.
+- El tema oscuro no cambia (salvo la pegatina).
+
 ## 1.15.1 · Parche «Sin cabos sueltos»
 *29 de noviembre de 2026*
 

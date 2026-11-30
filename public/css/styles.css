@@ -12,8 +12,9 @@
      4. Portada y cinta         8. Sala de juegos, mapa de niveles y visor
                                  9. Responsive y movimiento reducido */
 
-/* Tema claro: solo cambia fondos y textos; la marca (masa, diamante, moneda)
-   se mantiene. Lo activa arranque.js con data-tema="claro" en <html>. */
+/* Tema claro: cambia fondos y textos. La marca (masa, diamante, moneda) se
+   mantiene, pero la masa y el diamante van en un tono más oscuro para que se
+   lean sobre papel claro. Lo activa arranque.js con data-tema="claro" en <html>. */
 :root[data-tema="claro"] {
   --noche: #FDF4E3;
   --pantalla: #FFFFFF;
@@ -24,7 +25,12 @@
   --linea-suave: rgba(42, 26, 74, .2);
   --suave: rgba(42, 26, 74, .82);
   --brillo: rgba(255, 255, 255, .9);
-  --diamante: #0E8F7C;
+  /* Más oscuros que en el tema oscuro: sobre papel claro, el #0E8F7C y el
+     #F5902F como TEXTO no llegaban al contraste mínimo para leer (4,0 y 2,2
+     a 1). La masa sigue igual como fondo (detrás de texto oscuro se lee bien);
+     solo cambia el naranja de las letras. */
+  --diamante: #0B7A6A;
+  --masa-texto: #B4470A;
   --moneda: #B88500;
   --barra: rgba(255, 249, 238, .96);
   --barra-desplazada: rgba(255, 255, 255, .99);
@@ -90,6 +96,7 @@
   --pantalla-alta: #32209F;  /* zonas elevadas y barra superior */
   --tinta: #0C0535;          /* campos de formulario y filas de listas */
   --masa: #F5902F;           /* color de marca: la galleta */
+  --masa-texto: #F5902F;     /* el mismo naranja cuando es color de letra (en el tema claro, más oscuro) */
   --masa-clara: #FFB25C;
   --crema: #FFF3DC;          /* texto principal */
   --corazon: #E5412B;
@@ -349,7 +356,7 @@ h3 { font-size: var(--t-lg); }
 .marca img { width: 48px; height: 48px; filter: drop-shadow(0 3px 6px var(--sombra-barra)); }
 .marca-nombre { display: block; font-family: var(--titulos); font-size: var(--t-lg); font-weight: 700; white-space: nowrap;
   text-shadow: 2px 2px 0 var(--texto-sombra-suave); }
-.marca small { display: block; font-size: var(--t-sm); font-weight: 500; color: var(--masa); }
+.marca small { display: block; font-size: var(--t-sm); font-weight: 500; color: var(--masa-texto); }
 /* En escritorio el menú cabe en una sola fila: sin wrap la barra no crece. */
 @media (min-width: 62.01rem) { .menu { flex-wrap: nowrap; flex-basis: 100%; } }
 .menu { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-1); }
@@ -357,7 +364,7 @@ h3 { font-size: var(--t-lg); }
   text-decoration: none; border-bottom: 3px solid transparent;
   transition: background-color var(--d-micro) ease, transform var(--d-micro) ease, color var(--d-micro) ease, border-color var(--d-micro) ease; }
 .menu a:hover { background: var(--pantalla-alta); transform: translateY(-2px); }
-.menu a.actual { color: var(--masa); border-bottom-color: var(--masa); }
+.menu a.actual { color: var(--masa-texto); border-bottom-color: var(--masa); }
 .menu a.carrito-icono { display: inline-flex; align-items: center; gap: var(--s-3); margin: 0 var(--s-1);
   border-bottom-color: transparent; box-shadow: var(--px-3-masa); }
 .menu a.carrito-icono:hover { background: var(--carrito-hover); }
@@ -369,7 +376,7 @@ h3 { font-size: var(--t-lg); }
 .btn-idioma { display: inline-flex; align-items: center; gap: var(--s-2); padding-inline: var(--s-4);
   font-family: var(--titulos); white-space: nowrap; }
 .btn-idioma span { opacity: .5; }
-.btn-idioma[data-actual="es"] span[lang="es"], .btn-idioma[data-actual="en"] span[lang="en"] { opacity: 1; color: var(--masa); }
+.btn-idioma[data-actual="es"] span[lang="es"], .btn-idioma[data-actual="en"] span[lang="en"] { opacity: 1; color: var(--masa-texto); }
 .btn-idioma span + span { padding-left: var(--s-2); border-left: 2px solid var(--linea-suave); }
 /* Mientras llega el diccionario de inglés la página no se muestra: así no se
    ve el español un instante y luego el salto (idioma.js lo quita en 1,5 s). */
@@ -407,7 +414,7 @@ html.traduciendo body { visibility: hidden; }
   display: grid; padding: var(--s-2) var(--s-3); line-height: 1.2; white-space: nowrap;
   background: var(--tinta); box-shadow: var(--px-3-suave); pointer-events: none;
   opacity: 0; transition: opacity var(--d-micro) ease; }
-.ajuste-etiqueta b { font-family: var(--titulos); font-size: .75rem; font-weight: 700; color: var(--masa); }
+.ajuste-etiqueta b { font-family: var(--titulos); font-size: .75rem; font-weight: 700; color: var(--masa-texto); }
 .ajuste-etiqueta small { font-family: var(--texto); font-size: .75rem; letter-spacing: normal; color: var(--crema); }
 @media (hover: hover) { .ajuste-flotante:hover .ajuste-etiqueta { opacity: 1; } }
 .ajuste-flotante:has(> button:focus-visible) .ajuste-etiqueta { opacity: 1; }
@@ -548,7 +555,7 @@ section:not(.tarjeta) > h2::after { display: none; }
 /* Etiqueta de sección: como el título de un nivel */
 .etiqueta { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-2);
   font-family: var(--titulos); font-size: var(--t-sm); font-weight: 700;
-  letter-spacing: .18em; text-transform: uppercase; color: var(--masa); }
+  letter-spacing: .18em; text-transform: uppercase; color: var(--masa-texto); }
 .etiqueta::before { content: ""; flex: none; width: .7rem; height: .7rem; background: currentColor;
   box-shadow: .35rem .35rem 0 rgba(245, 144, 47, .3); animation: pulso-etiqueta 2.6s ease-in-out infinite; }
 @keyframes pulso-etiqueta { 50% { opacity: .45; } }
@@ -665,7 +672,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   -webkit-mask: var(--icono-corazon) center / 100% 100% no-repeat; mask: var(--icono-corazon) center / 100% 100% no-repeat; }
 .gancho { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: 0 0 var(--s-4);
   font-size: var(--t-sm); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
-.gancho strong { color: var(--masa); }
+.gancho strong { color: var(--masa-texto); }
 .hero h1 { margin-bottom: var(--s-4); }
 .hero h1 em { font-style: normal;
   background: linear-gradient(92deg, var(--masa), var(--corazon) 55%, #FF7A9C);
@@ -674,7 +681,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .hero-texto > p:not(.vidas):not(.gancho) { max-width: 34rem; font-size: var(--t-md); color: var(--suave); }
 .hero-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5) var(--s-6); margin-top: var(--s-6); }
 .enlace-secundario { color: var(--crema); font-weight: 500; text-underline-offset: .35em; }
-.enlace-secundario:hover { color: var(--masa); }
+.enlace-secundario:hover { color: var(--masa-texto); }
 
 /* Pixel Radio: el botón abre un reproductor compartido por entrada y portada. */
 .musica-boton { width: 2.75rem; height: 2.75rem; padding: 0; flex: none; font-size: var(--t-xl); line-height: 1; color: var(--diamante); background: var(--tinta); box-shadow: var(--px-3-suave); }
@@ -739,7 +746,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
    estiraría a todo el ancho de la columna, porque en grid los hijos inline se
    comportan como cajas de rejilla. justify-self:start la encoge a su glifo. */
 .cifras li > b { justify-self: start; white-space: nowrap;
-  font-family: var(--titulos); font-size: var(--t-num); line-height: 1; color: var(--masa);
+  font-family: var(--titulos); font-size: var(--t-num); line-height: 1; color: var(--masa-texto);
   letter-spacing: -.02em; text-shadow: 2px 2px 0 rgba(0, 0, 0, .4); }
 /* La cifra escala según su columna (container query), no según el viewport:
    así $6.000 siempre cabe aunque la rejilla tenga 4 columnas angostas. */
@@ -754,7 +761,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   box-shadow: var(--px-4-masa), 18px 24px 0 0 rgba(0, 0, 0, .45), 0 0 80px rgba(245, 144, 47, .32); }
 .hero-pantalla img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .hero-pegatina { position: absolute; left: -1.1rem; bottom: var(--s-6); padding: var(--s-2) var(--s-4);
-  transform: rotate(-5deg); background: var(--corazon); color: #fff;
+  transform: rotate(-5deg); background: #C8321E; color: #fff; /* más oscuro que --corazon: contraste 5,3:1 */
   font-family: var(--titulos); font-weight: 700; letter-spacing: .04em;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, .45); animation: flotar 5s ease-in-out infinite; }
 
@@ -815,16 +822,16 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   background: linear-gradient(transparent, rgba(6, 2, 24, .85));
   font-family: var(--titulos); font-size: var(--t-sm); letter-spacing: .04em; color: var(--crema); }
 .bento-dato { justify-content: center; }
-.bento-dato b { font-family: var(--titulos); font-size: var(--t-num-grande); line-height: 1; color: var(--masa);
+.bento-dato b { font-family: var(--titulos); font-size: var(--t-num-grande); line-height: 1; color: var(--masa-texto);
   text-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
 .bento-dato span { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
 .bento-cita { justify-content: center; }
 .bento-cita p { margin: 0; font-size: var(--t-md); line-height: 1.5; color: var(--crema); }
-.bento-cita p::before { content: "\201C"; font-family: var(--titulos); font-size: var(--t-2xl); line-height: 0; color: var(--masa); margin-right: .1em; }
-.bento-cita cite { font-style: normal; font-family: var(--titulos); font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--masa); }
+.bento-cita p::before { content: "\201C"; font-family: var(--titulos); font-size: var(--t-2xl); line-height: 0; color: var(--masa-texto); margin-right: .1em; }
+.bento-cita cite { font-style: normal; font-family: var(--titulos); font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--masa-texto); }
 .bento-cta { justify-content: center; align-items: flex-start; background: linear-gradient(165deg, rgba(245, 144, 47, .18), rgba(12, 5, 53, .8)) !important; }
 .bento-cta b { font-family: var(--titulos); font-size: var(--t-lg); color: var(--crema); }
-.bento-cta a { color: var(--masa); font-weight: 700; text-underline-offset: .3em; }
+.bento-cta a { color: var(--masa-texto); font-weight: 700; text-underline-offset: .3em; }
 .bento-cta a:hover { color: var(--masa-clara); }
 
 /* El bento a dos columnas no cabe en un móvil: medido a 360 px, la celda queda
@@ -840,7 +847,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   font-family: var(--titulos); font-size: var(--t-md); letter-spacing: .04em; white-space: nowrap;
   animation: desfile 26s linear infinite; }
 .cinta-pista span { color: var(--crema); }
-.cinta-pista b { color: var(--masa); }
+.cinta-pista b { color: var(--masa-texto); }
 .cinta:hover .cinta-pista { animation-play-state: paused; }
 @keyframes desfile { to { transform: translateX(-50%); } }
 
@@ -938,7 +945,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   filter: drop-shadow(0 .55rem .45rem rgba(0, 0, 0, .45));
 }
 .producto > div:first-child { grid-area: info; align-self: start; }
-.producto > b { grid-area: precio; font-family: var(--titulos); font-size: var(--t-num); color: var(--masa);
+.producto > b { grid-area: precio; font-family: var(--titulos); font-size: var(--t-num); color: var(--masa-texto);
   text-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
 .producto > .btn-agregar { grid-area: agregar; justify-self: stretch; text-align: center;
   padding: var(--s-2) var(--s-4); font-size: var(--t-base); white-space: nowrap; }
@@ -954,7 +961,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .ficha-sabor summary::-webkit-details-marker { display: none; }
 .ficha-sabor summary::before { content: "▶"; font-size: .7em; transition: transform var(--d-micro) ease; }
 .ficha-sabor[open] summary::before { transform: rotate(90deg); }
-.ficha-sabor summary:hover { color: var(--masa); }
+.ficha-sabor summary:hover { color: var(--masa-texto); }
 .ficha-sabor summary:focus-visible { outline: 3px solid var(--diamante); outline-offset: 3px; }
 .ficha-clase { margin: var(--s-1) 0 var(--s-2); font-family: var(--titulos); font-size: var(--t-md); color: var(--crema); }
 .ficha-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
@@ -1055,7 +1062,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   filter: grayscale(.55) brightness(.85);
 }
 .stock { font-family: var(--titulos); font-size: var(--t-xs); letter-spacing: .08em; text-transform: uppercase; }
-.stock-pocas { color: var(--masa); }
+.stock-pocas { color: var(--masa-texto); }
 .stock-agotado { color: #ff8f7d; }
 .btn-agregar:disabled { opacity: 1; filter: none; }
 .item-carrito .quedan { font-size: var(--t-xs); color: var(--suave); }
@@ -1074,7 +1081,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .caja:hover { transform: translateY(-5px); box-shadow: var(--sombra-caja-alta); }
 .caja h3 { margin-bottom: var(--s-1); font-size: var(--t-xl); }
 .caja-para { margin: 0 0 var(--s-5); font-family: var(--titulos); font-size: var(--t-sm);
-  letter-spacing: .1em; text-transform: uppercase; color: var(--masa); }
+  letter-spacing: .1em; text-transform: uppercase; color: var(--masa-texto); }
 .caja-precio { margin: 0 0 var(--s-4); font-family: var(--titulos); font-size: var(--t-num-grande); line-height: 1;
   color: var(--crema); text-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
 .caja-detalle { margin: 0; color: var(--suave); font-size: var(--t-sm); }
@@ -1180,7 +1187,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .paso:hover { transform: translateY(-5px);
   box-shadow: var(--px-4), 12px 16px 0 0 rgba(0, 0, 0, .38), 0 0 30px rgba(245, 144, 47, .15); }
 .paso-num { display: block; margin-bottom: var(--s-3); font-family: var(--titulos); font-size: var(--t-num-grande);
-  font-weight: 700; line-height: 1; color: var(--masa); text-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
+  font-weight: 700; line-height: 1; color: var(--masa-texto); text-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
 .pasos li:nth-child(2) .paso-num { color: var(--diamante); }
 .pasos li:nth-child(3) .paso-num { color: #FF8A78; }
 .paso h3 { margin-bottom: var(--s-2); }
@@ -1195,7 +1202,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .mision-grid { display: grid; gap: var(--gap-fila); margin-bottom: var(--s-8); }
 @media (min-width: 52rem) { .mision-grid { grid-template-columns: repeat(3, 1fr); } }
 .mision-tarjeta { padding: var(--s-6); background: rgba(12, 5, 53, .45); box-shadow: var(--sombra-tarjeta); }
-.mision-tarjeta h3 { color: var(--masa); margin-bottom: var(--s-2); }
+.mision-tarjeta h3 { color: var(--masa-texto); margin-bottom: var(--s-2); }
 .mision-tarjeta p { margin: 0; color: var(--suave); font-size: var(--t-sm); }
 .diferencia { display: grid; gap: var(--gap-col); align-items: center; }
 @media (min-width: 52rem) { .diferencia { grid-template-columns: var(--col-texto); } }
@@ -1217,7 +1224,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 #form-estado button { justify-self: start; margin-top: var(--s-1); }
 .estado-resultado { margin-top: var(--s-4); padding: var(--s-4); background: rgba(12, 5, 53, .5);
   box-shadow: var(--sombra-tarjeta); }
-.estado-nombre { margin: 0 0 4px; font-family: var(--titulos); font-size: var(--t-md); color: var(--masa); }
+.estado-nombre { margin: 0 0 4px; font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto); }
 .estado-meta { margin: 0; font-size: var(--t-sm); color: var(--suave); }
 .estado-resultado ul { margin: var(--s-2) 0; padding-left: 1.2rem; color: var(--suave); font-size: var(--t-sm); }
 .estado-siguiente { margin: 0; font-size: var(--t-sm); color: var(--diamante); }
@@ -1227,7 +1234,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
    masa, lo que falta en guiones apagados. La etapa actual late a pasos (como
    un sprite), y al entregar el trofeo rebota en dorado. */
 .mision { margin: var(--s-4) 0; padding: var(--s-4) var(--s-3); background: var(--tinta); box-shadow: var(--px-3-suave); }
-.mision-cabeza { margin: 0 0 var(--s-4); font-family: var(--titulos); font-size: var(--t-md); color: var(--masa);
+.mision-cabeza { margin: 0 0 var(--s-4); font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto);
   text-transform: uppercase; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s-2); }
 /* Pixelito de la etapa en curso, encima del texto (en el HTML va después). */
 .mision-pixelito { order: -1; width: auto; height: 5.5rem; }
@@ -1319,10 +1326,10 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   transition: background-color var(--d-micro) ease, color var(--d-micro) ease; }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item summary:hover { background: rgba(255, 243, 220, .06); }
-.faq-item summary::after { content: "+"; flex: none; font-size: var(--t-xl); line-height: 1; color: var(--masa);
+.faq-item summary::after { content: "+"; flex: none; font-size: var(--t-xl); line-height: 1; color: var(--masa-texto);
   transition: transform var(--d-ui) ease; }
 .faq-item[open] summary::after { transform: rotate(45deg); }
-.faq-item[open] summary { color: var(--masa); }
+.faq-item[open] summary { color: var(--masa-texto); }
 .faq-item p { margin: 0; padding: 0 var(--s-5) var(--s-5); color: var(--suave); font-size: var(--t-sm); }
 .faq-item b { color: var(--crema); }
 
@@ -1340,7 +1347,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .item-carrito { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s-2) var(--s-3);
   padding: var(--s-4) 0; border-bottom: 3px dashed rgba(255, 243, 220, .22); }
 .item-carrito strong { font-family: var(--titulos); font-size: var(--t-md); }
-.item-carrito > span { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa); }
+.item-carrito > span { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto); }
 .controles { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-3); }
 .controles button { min-width: 44px; min-height: 44px; width: 2.2rem; height: 2.2rem; padding: 0; font-size: var(--t-md); line-height: 1; }
 .controles > span { min-width: 1.6rem; text-align: center; font-family: var(--titulos); font-size: var(--t-lg); }
@@ -1361,7 +1368,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .total-linea { display: flex; justify-content: space-between; align-items: baseline; margin: var(--s-6) 0;
   padding: var(--s-4) var(--s-5); font-size: var(--t-md); background: rgba(12, 5, 53, .55);
   box-shadow: var(--px-inferior-masa); }
-#carrito-total { font-family: var(--titulos); font-size: var(--t-num); color: var(--masa);
+#carrito-total { font-family: var(--titulos); font-size: var(--t-num); color: var(--masa-texto);
   text-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
 #vacio { color: var(--suave); }
 .confirmacion { margin-top: var(--s-6); padding: var(--s-5); background: rgba(77, 232, 208, .1);
@@ -1376,7 +1383,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .barra-poder { margin: calc(var(--s-6) * -1 + var(--s-3)) 0 var(--s-6); padding-bottom: var(--s-4); position: relative; }
 .barra-poder-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
   gap: var(--s-1) var(--s-3); margin: 0 0 var(--s-2); font-size: var(--t-sm); color: var(--suave); }
-.barra-poder-cabeza b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa);
+.barra-poder-cabeza b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto);
   text-transform: uppercase; letter-spacing: .04em; }
 /* Carril de Pixelito: vuela sobre la barra al ritmo del relleno. */
 .barra-poder-carril { position: relative; z-index: 2; height: 2.9rem; margin-top: calc(var(--s-1) * -1); }
@@ -1443,7 +1450,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .completado-marcador dt { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
 .completado-marcador dd { margin: var(--s-1) 0 0; font-family: var(--titulos); font-size: var(--t-xl); color: var(--crema); }
 #completado-ahorro { color: var(--diamante); }
-#completado-total { color: var(--masa); }
+#completado-total { color: var(--masa-texto); }
 .confirmacion .boton-whatsapp { position: relative; }
 .completado-lluvia { display: none; }
 .pixelito-celebra { display: block; position: relative; width: 6.5rem; height: auto; margin: 0 auto var(--s-2); }
@@ -1461,7 +1468,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   margin: var(--s-3) 0; padding: var(--s-3) var(--s-4); background: var(--tinta); box-shadow: var(--px-3-masa); }
 .repetir-pedido[hidden] { display: none; }
 .repetir-pedido p { margin: 0; flex: 1 1 14rem; font-size: var(--t-sm); color: var(--suave); }
-.repetir-pedido p b { display: block; font-family: var(--titulos); font-size: var(--t-md); color: var(--masa); }
+.repetir-pedido p b { display: block; font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto); }
 .repetir-pedido button { flex: none; }
 .carrito-vacio b { color: var(--crema); }
 .pixelito-saluda { flex: none; width: 5.5rem; height: auto; transform-origin: 50% 90%; }
@@ -1505,14 +1512,14 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .contacto-lista .icono svg { width: 1.35rem; height: 1.35rem; display: block; }
 .contacto-lista .icono-wa { color: #25D366; }
 .contacto-lista .icono-ig { color: #E4405F; }
-.contacto-lista .icono-ubi { color: var(--masa); }
+.contacto-lista .icono-ubi { color: var(--masa-texto); }
 .contacto-lista li:hover .icono { transform: translateY(-3px); background: var(--pantalla-alta); }
 .contacto-lista li:hover .icono-wa { background: rgba(37, 211, 102, .16); }
 .contacto-lista li:hover .icono-ig { background: rgba(228, 64, 95, .16); }
 .contacto-lista li:hover .icono-ubi { background: rgba(245, 144, 47, .16); }
 .contacto-lista strong { font-family: var(--titulos); font-weight: 700; }
 .contacto-lista a { font-weight: 500; }
-.contacto-lista a:hover { color: var(--masa); }
+.contacto-lista a:hover { color: var(--masa-texto); }
 
 /* ===== Detalles de entrega y pago (en el bloque del carrito) ===== */
 .detalles { margin-top: var(--s-8); padding-top: var(--s-6); border-top: 3px dashed rgba(255, 243, 220, .18); }
@@ -1522,7 +1529,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .detalles-lista .icono { flex: none; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem;
   background: var(--tinta); box-shadow: var(--sombra-lista); }
 .detalles-lista .icono svg { width: 1.35rem; height: 1.35rem; display: block; }
-.detalles-lista .icono-ubi { color: var(--masa); }
+.detalles-lista .icono-ubi { color: var(--masa-texto); }
 .detalles-lista .icono-wa { color: #25D366; }
 .detalles-lista .icono-ig { color: #E4405F; }
 /* El tercer dato (plazos de un pedido grande) no es una red social: lleva el
@@ -1569,7 +1576,7 @@ body:has(.mini-carrito.activo) .pie { padding-bottom: calc(var(--s-5) + 8rem); }
 .pie-links a, .pie-social a { color: var(--crema); text-decoration: none; font-weight: 500; width: fit-content;
   border-bottom: 2px solid transparent;
   transition: color var(--d-micro) ease, border-color var(--d-micro) ease, transform var(--d-micro) ease; }
-.pie-links a:hover, .pie-social a:hover { color: var(--masa); border-bottom-color: var(--masa); transform: translateX(3px); }
+.pie-links a:hover, .pie-social a:hover { color: var(--masa-texto); border-bottom-color: var(--masa); transform: translateX(3px); }
 .pie-social a { font-size: var(--t-sm); color: var(--suave); }
 @media (min-width: 52rem) { .pie-links { grid-template-columns: repeat(2, max-content); grid-template-rows: repeat(8, auto); grid-auto-flow: column; column-gap: var(--s-9); } }
 /* "Mis logros" es un botón (abre una ventana, no lleva a otra página), pero
@@ -1579,7 +1586,7 @@ body:has(.mini-carrito.activo) .pie { padding-bottom: calc(var(--s-5) + 8rem); }
   font: 500 var(--t-md)/inherit var(--texto); color: var(--crema);
   transition: color var(--d-micro) ease, border-color var(--d-micro) ease, transform var(--d-micro) ease; }
 .pie-links .pie-logros::after { display: none; }
-.pie-links .pie-logros:hover { color: var(--masa); border-bottom-color: var(--masa); transform: translateX(3px); filter: none; }
+.pie-links .pie-logros:hover { color: var(--masa-texto); border-bottom-color: var(--masa); transform: translateX(3px); filter: none; }
 .pie-links .pie-logros:active { box-shadow: none; transform: none; }
 .pie-legal { max-width: var(--ancho); margin: 0 auto; padding-top: var(--s-5); text-align: center;
   border-top: 3px dashed rgba(255, 243, 220, .18); font-size: var(--t-xs); color: var(--suave); }
@@ -2094,7 +2101,7 @@ body:has(.menu.abierto) .mini-carrito { visibility: hidden; }
 .nivel-hud-punto { flex: none; width: .65rem; height: .65rem; background: var(--masa);
   box-shadow: 0 0 10px rgba(245, 144, 47, .85); }
 .nivel-hud-texto { white-space: nowrap; }
-.nivel-hud-texto b { color: var(--masa); }
+.nivel-hud-texto b { color: var(--masa-texto); }
 .nivel-hud-progreso { flex: none; width: 4rem; height: .5rem; background: rgba(255, 243, 220, .18);
   overflow: hidden; }
 .nivel-hud-progreso i { display: block; width: 100%; height: 100%; background: var(--masa);
@@ -2107,7 +2114,7 @@ body:has(.menu.abierto) .mini-carrito { visibility: hidden; }
 .nivel-mapa a { display: flex; align-items: baseline; gap: var(--s-3);
   padding: var(--s-2) var(--s-3); text-decoration: none; color: var(--suave);
   font-family: var(--titulos); font-size: var(--t-xs); }
-.nivel-mapa a b { color: var(--masa); }
+.nivel-mapa a b { color: var(--masa-texto); }
 .nivel-mapa a:hover { background: rgba(255, 243, 220, .08); color: var(--crema); }
 .nivel-mapa a.activo { background: var(--masa); color: var(--noche); }
 .nivel-mapa a.activo b { color: var(--noche); }
@@ -2126,7 +2133,7 @@ body:has(.menu.abierto) .mini-carrito { visibility: hidden; }
 .visor-controles { display: flex; justify-content: center; gap: var(--s-3); margin-top: var(--s-4); }
 .visor-controles button { min-width: 2.9rem; padding: var(--s-2) var(--s-3); border: 0; cursor: pointer;
   background: var(--tinta); color: var(--crema); box-shadow: var(--px-3-suave); }
-.visor-controles button:hover:not(:disabled) { background: var(--pantalla-alta); color: var(--masa);
+.visor-controles button:hover:not(:disabled) { background: var(--pantalla-alta); color: var(--masa-texto);
   filter: none; transform: none; }
 .visor-controles button::after { content: none !important; }
 /* Pista de que las fotos se pueden abrir: el cursor lo dice, sin añadir un
@@ -2248,7 +2255,7 @@ html.velado .entrada-nombre { visibility: hidden; }
   text-shadow: 0 0 14px rgba(245, 144, 47, .7), 4px 4px 0 var(--tinta), 6px 6px 0 rgba(0, 0, 0, .45);
   animation: entrada-subir .45s .55s var(--e-salida) both; }
 .entrada-eslogan { margin: 0; font-size: var(--t-sm); font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--masa);
+  text-transform: uppercase; color: var(--masa-texto);
   animation: entrada-subir .45s .8s var(--e-salida) both; }
 @keyframes entrada-subir { from { opacity: 0; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }
 /* ===== Menú de título =====
@@ -2284,8 +2291,8 @@ html.velado .entrada-nombre { visibility: hidden; }
 .entrada-op::after { content: none !important; }   /* sin barrido de brillo de botón */
 .entrada-op:hover { background: var(--velo-suave); }
 .entrada-op::before { content: "▶"; position: absolute; left: var(--s-2); top: 50%;
-  translate: 0 -50%; opacity: 0; color: var(--masa); }
-.entrada-op.activa { color: var(--masa); background: var(--masa-velo); }
+  translate: 0 -50%; opacity: 0; color: var(--masa-texto); }
+.entrada-op.activa { color: var(--masa-texto); background: var(--masa-velo); }
 .entrada-op.activa::before { opacity: 1; }
 .js-anim .entrada-op.activa::before { animation: entrada-parpadeo .8s steps(2) infinite; }
 .entrada-op-secreta { color: var(--diamante); }
@@ -2385,7 +2392,7 @@ html.velado .entrada-nombre { visibility: hidden; }
    de la selección (background-size, sin tocar el HTML de la opción). Así el
    arranque no se siente instantáneo ni "colgado". */
 .entrada.entrada-elegida .entrada-op.elegida {
-  color: var(--masa);
+  color: var(--masa-texto);
   text-shadow: 0 0 20px rgba(245, 144, 47, .85), 4px 4px 0 rgba(0, 0, 0, .45);
   background-image: linear-gradient(var(--masa), var(--masa));
   background-repeat: no-repeat; background-position: 0 100%; background-size: 0% .2rem;
@@ -2394,9 +2401,9 @@ html.velado .entrada-nombre { visibility: hidden; }
              op-carga 3.5s linear forwards; }
 @keyframes op-carga { to { background-size: 100% .2rem; } }
 @keyframes elegido-luz {
-  0% { color: var(--masa); text-shadow: 0 0 22px rgba(245, 144, 47, .95), 4px 4px 0 rgba(0, 0, 0, .45); }
+  0% { color: var(--masa-texto); text-shadow: 0 0 22px rgba(245, 144, 47, .95), 4px 4px 0 rgba(0, 0, 0, .45); }
   50% { color: var(--diamante); text-shadow: 0 0 30px rgba(77, 232, 208, .95), 4px 4px 0 rgba(0, 0, 0, .45); }
-  100% { color: var(--masa); text-shadow: 0 0 22px rgba(245, 144, 47, .95), 4px 4px 0 rgba(0, 0, 0, .45); } }
+  100% { color: var(--masa-texto); text-shadow: 0 0 22px rgba(245, 144, 47, .95), 4px 4px 0 rgba(0, 0, 0, .45); } }
 /* Solo escala, a propósito. Antes este pulso también movía el letter-spacing
    (.04em → .14em) y eso SÍ cambia el ancho de maquetación: al confirmar
    "Empezar aventura" la etiqueta crecía ~40px, no cabía en la caja y se partía
@@ -2529,7 +2536,7 @@ html.velado .entrada-nombre { visibility: hidden; }
 /* El porcentaje lo escribe efectos.js (0 → 100). Ancho fijo y cifras
    tabulares para que el rótulo no baile mientras cuenta. */
 .entrada-carga-texto b { display: inline-block; min-width: 3ch; text-align: right;
-  color: var(--masa); font-weight: 700; font-variant-numeric: tabular-nums; }
+  color: var(--masa-texto); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Lluvia de monedas: caen con giro durante el iris de salida */
 .entrada-lluvia { position: absolute; top: -14%; z-index: 1; width: 1.7rem; height: 1.7rem;
   line-height: 0; opacity: 0; pointer-events: none; }
@@ -2567,7 +2574,7 @@ html.velado .entrada-nombre { visibility: hidden; }
 .js-anim .entrada-hud { animation: entrada-subir .4s .2s var(--e-salida) both; }
 .entrada-hud span { display: inline-flex; gap: var(--s-2); padding: var(--s-1) var(--s-3);
   background: var(--hud-entrada); box-shadow: var(--px-3-suave); color: var(--suave); }
-.entrada-hud b { color: var(--masa); font-weight: 700; }
+.entrada-hud b { color: var(--masa-texto); font-weight: 700; }
 /* El RÉCORD va al centro superior (como en los arcade clásicos) para
    liberar la esquina superior derecha, donde vive el botón de saltar. */
 .entrada-hud .hud-record { position: absolute; left: 50%; top: 0; translate: -50% 0; }
@@ -2609,7 +2616,7 @@ html.velado .entrada-nombre { visibility: hidden; }
 .entrada-secreto .entrada-lluvia-extra { display: block; }
 .entrada-secreto .entrada-sol {
   background: repeating-conic-gradient(from 0deg, rgba(255, 210, 31, .3) 0 6deg, transparent 6deg 12deg); }
-.entrada-secreto .entrada-nombre { color: var(--masa);
+.entrada-secreto .entrada-nombre { color: var(--masa-texto);
   text-shadow: 0 0 24px rgba(245, 144, 47, .75), 4px 4px 0 rgba(0, 0, 0, .45); }
 .entrada-secreto .entrada-hud b { color: #FFD21F; }
 .entrada-secreto .entrada-lluvia { filter: brightness(1.25) saturate(1.3)
@@ -2756,7 +2763,7 @@ main > section { position: relative; }
 .pie-maquina { max-width: var(--ancho); margin: var(--s-5) auto 0;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3);
   font-family: var(--titulos); font-size: var(--t-base); letter-spacing: .3em;
-  text-transform: uppercase; color: var(--masa); }
+  text-transform: uppercase; color: var(--masa-texto); }
 /* Un poco más grande desde que el pie ya no lleva el letrero «PIXEL GALLETAS»:
    ahora la franja es el remate del pie. */
 .pie-maquina-sprite { line-height: 0; opacity: .8; }
@@ -2911,7 +2918,7 @@ body.pedido-bajo-flotantes .barra-whatsapp { opacity: 0; pointer-events: none; }
 .grandes-campos { display: grid; gap: var(--s-4); }
 @media (min-width: 30rem) { .grandes-campos { grid-template-columns: 1fr 1fr; } }
 .grandes .grandes-plazo { min-height: 1.3rem; font-size: var(--t-sm); color: var(--diamante); }
-.grandes .grandes-plazo.justo { color: var(--masa); }
+.grandes .grandes-plazo.justo { color: var(--masa-texto); }
 #form-grandes .boton-grande { justify-self: stretch; }
 
 /* Las páginas sueltas traen su botón de música para cuando se abren directamente.
@@ -2960,7 +2967,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
 .pixelito-burbuja-texto { margin: 0 1.4rem var(--s-2) 0; font-size: var(--t-sm); line-height: 1.45; }
 #pixelito-bot .pixelito-burbuja-cerrar { position: absolute; top: .2rem; right: .2rem; width: 2rem; height: 2rem; padding: 0;
   border: 0; background: none; color: var(--suave); font-size: 1.3rem; cursor: pointer; }
-#pixelito-bot .pixelito-burbuja-cerrar:hover { color: var(--masa); }
+#pixelito-bot .pixelito-burbuja-cerrar:hover { color: var(--masa-texto); }
 .pixelito-burbuja-opciones, .pixelito-opciones { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .pixelito-burbuja-opciones:empty { display: none; }
 
@@ -2974,7 +2981,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
   background: var(--pantalla-alta); border-bottom: 3px solid var(--masa); }
 .pixelito-panel-cabeza img { width: 2.6rem; height: auto; }
 .pixelito-panel-cabeza p { flex: 1; margin: 0; display: grid; line-height: 1.2; }
-.pixelito-panel-cabeza b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa); }
+.pixelito-panel-cabeza b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto); }
 .pixelito-panel-cabeza span { font-size: var(--t-xs); color: var(--suave); }
 #pixelito-bot .pixelito-cerrar { width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: none; color: var(--crema);
   font-size: 1.6rem; cursor: pointer; }
@@ -2982,7 +2989,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
 #pixelito-bot .pixelito-cerrar, #pixelito-bot .pixelito-burbuja-cerrar {
   font-family: var(--texto); font-weight: 400; line-height: 1; box-shadow: none; filter: none; }
 #pixelito-bot .pixelito-cerrar::after, #pixelito-bot .pixelito-burbuja-cerrar::after { display: none; }
-#pixelito-bot .pixelito-cerrar:hover { color: var(--masa); }
+#pixelito-bot .pixelito-cerrar:hover { color: var(--masa-texto); }
 .pixelito-mensajes { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
   gap: var(--s-2); padding: var(--s-4); }
 .pixelito-msg { max-width: 88%; margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--t-sm); line-height: 1.45; }
@@ -3028,7 +3035,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
 .logro-aviso-pixelito { flex: none; width: 3.6rem; height: auto; }
 .logro-aviso-texto { display: grid; gap: .1rem; line-height: 1.3; }
 .logro-aviso-texto small { font-family: var(--titulos); font-size: var(--t-xs); color: var(--moneda); text-transform: uppercase; letter-spacing: .04em; }
-.logro-aviso-texto b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa); }
+.logro-aviso-texto b { font-family: var(--titulos); font-size: var(--t-md); color: var(--masa-texto); }
 .logro-aviso-texto span { font-size: var(--t-xs); color: var(--suave); }
 .logro-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
@@ -3042,11 +3049,11 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
   color: var(--crema); background: var(--pantalla); box-shadow: var(--px-4-masa), 0 30px 70px rgba(0, 0, 0, .5); }
 .logros-dialogo::backdrop { background: rgba(6, 2, 24, .8); }
 .logros-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.logros-cabeza h2 { margin: 0; font-size: var(--t-lg); color: var(--masa); }
+.logros-cabeza h2 { margin: 0; font-size: var(--t-lg); color: var(--masa-texto); }
 .logros-dialogo .logros-cerrar { width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: none; box-shadow: none; filter: none;
   font: 400 1.6rem/1 var(--texto); color: var(--crema); cursor: pointer; }
 .logros-dialogo .logros-cerrar::after { display: none; }
-.logros-dialogo .logros-cerrar:hover { color: var(--masa); transform: none; }
+.logros-dialogo .logros-cerrar:hover { color: var(--masa-texto); transform: none; }
 .logros-cuenta { margin: var(--s-1) 0 var(--s-4); font-size: var(--t-sm); color: var(--suave); }
 .logros-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .logro { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--tinta); }
@@ -3104,7 +3111,7 @@ main > .divisor:has(+ section[hidden]) { display: none; }
 .faq-mas[open] > .faq-mas-boton { display: none; }
 .mas-enlace, .mas-juegos { margin: var(--s-5) 0 0; }
 .mas-enlace a, .mas-juegos a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600;
-  color: var(--masa); text-underline-offset: .3em; }
+  color: var(--masa-texto); text-underline-offset: .3em; }
 .mas-enlace a:hover, .mas-juegos a:hover { color: var(--masa-clara); }
 
 @media (max-width: 40rem) {
@@ -3245,7 +3252,7 @@ main > .divisor:has(+ section[hidden]) { display: none; }
   min-height: 44px; cursor: pointer; list-style: none; }
 .detalles-boton::-webkit-details-marker { display: none; }
 .detalles-boton h3 { margin: 0; }
-.detalles-boton::after { content: "+"; flex: none; font-size: var(--t-xl); line-height: 1; color: var(--masa);
+.detalles-boton::after { content: "+"; flex: none; font-size: var(--t-xl); line-height: 1; color: var(--masa-texto);
   transition: transform var(--d-micro) ease; }
 .detalles[open] .detalles-boton { margin-bottom: var(--s-4); }
 .detalles[open] .detalles-boton::after { transform: rotate(45deg); }

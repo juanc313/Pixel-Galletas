@@ -88,7 +88,7 @@
 :root[data-tema="claro"] button,
 :root[data-tema="claro"] .boton-grande {
   color: #FFFFFF;
-  background: #D9700F;
+  background: #B45309; /* blanco sobre #D9700F quedaba en 3,35:1; ahora 5:1 */
   box-shadow: 4px 4px 0 #2A1A4A, inset 0 3px 0 rgba(255, 255, 255, .22);
   text-shadow: none;
 }
@@ -100,10 +100,10 @@
 :root[data-tema="claro"] .acciones button:hover:not(:disabled) { background: #FBEEDA; }
 :root[data-tema="claro"] .boton-whatsapp {
   color: #FFFFFF;
-  background: #14984A;
+  background: #0F7A3B; /* verde de WhatsApp más oscuro: 5,4:1 con el blanco */
   box-shadow: 4px 4px 0 #2A1A4A;
 }
-:root[data-tema="claro"] .boton-whatsapp:hover { background: #0F7D3C; }
+:root[data-tema="claro"] .boton-whatsapp:hover { background: #0B6430; }
 :root[data-tema="claro"] button.secundario,
 :root[data-tema="claro"] #btn-acceso,
 :root[data-tema="claro"] .btn-idioma,
@@ -183,6 +183,15 @@
   border: 2px solid #2A1A4A;
   color: #2A1A4A;
   box-shadow: none;
+}
+/* Campo enfocado con el teclado: la regla anterior quitaba la sombra que lo
+   marca, y en el tema claro no se veía en qué campo estabas. */
+:root[data-tema="claro"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus-visible,
+:root[data-tema="claro"] select:focus-visible,
+:root[data-tema="claro"] textarea:focus-visible,
+:root[data-tema="claro"] #form-estado input:focus-visible {
+  outline: 3px solid #0B7A6A;
+  outline-offset: 2px;
 }
 /* El campo de seguimiento iba por id y le ganaba a la regla anterior. */
 :root[data-tema="claro"] #form-estado input {
@@ -409,3 +418,22 @@
    sobre el blanco del botón). */
 :root[data-tema="claro"] .btn-idioma[data-actual="es"] span[lang="es"],
 :root[data-tema="claro"] .btn-idioma[data-actual="en"] span[lang="en"] { color: #B4470A; }
+
+/* --- Letras sobre naranja (y sobre el verde de WhatsApp) ---
+   En el tema oscuro estas piezas usan var(--noche) como color de letra, que
+   allá es índigo y contrasta bien. En el tema claro --noche es crema, y crema
+   sobre naranja casi no se lee (2:1). Aquí la letra pasa a la tinta azul. */
+:root[data-tema="claro"] .saltar,
+:root[data-tema="claro"] .desplegable-boton,
+:root[data-tema="claro"] .barra-whatsapp,
+:root[data-tema="claro"] .filtro.activo,
+:root[data-tema="claro"] .volver-combos:hover,
+:root[data-tema="claro"] .mini-carrito-cta,
+:root[data-tema="claro"] .nivel-mapa a.activo,
+:root[data-tema="claro"] .nivel-mapa a.activo b,
+:root[data-tema="claro"] .entrada-saltar:hover,
+:root[data-tema="claro"] .mensual .mensual-recordar:hover,
+:root[data-tema="claro"] .grandes-chip:has(input:checked),
+:root[data-tema="claro"] .musica-disco,
+:root[data-tema="claro"] .musica-panel .musica-controles .musica-reproducir { color: #2A1A4A; }
+:root[data-tema="claro"] ::selection { color: #2A1A4A; }

@@ -196,3 +196,26 @@ test("Sello de familia: cada sigilo apunta a un sprite definido en la página", 
     assert.ok(html.includes(`id="${sprite}"`), `el sprite ${sprite} debería estar definido en index.html`);
   }
 });
+
+// ---------- 1.15.2: tema claro accesible ----------
+test("Tema claro: los campos muestran el foco del teclado y el naranja de las letras se lee", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const css = (f) => fs.readFileSync(path.join(__dirname, "..", "public", "css", f), "utf8");
+  const claro = css("tema-claro.css");
+  // La regla de los campos quita la sombra del foco; tiene que haber un contorno propio.
+  assert.match(claro, /:root\[data-tema="claro"\] input[^{]*:focus-visible[^{]*\{\s*outline: 3px solid/);
+  // Contraste WCAG AA (4,5:1) del naranja y el verde de las letras sobre el papel #FDF4E3.
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const bloqueClaro = css("styles.css").match(/:root\[data-tema="claro"\] \{([\s\S]*?)\n\}/)[1];
+  for (const variable of ["--masa-texto", "--diamante"]) {
+    const color = bloqueClaro.match(new RegExp(`${variable}: (#[0-9A-Fa-f]{6})`))[1];
+    assert.ok(contraste(color, "#FDF4E3") >= 4.5, `${variable} ${color} sobre papel`);
+  }
+  // Botones del tema claro: letra blanca sobre su fondo.
+  const fondoBoton = claro.match(/color: #FFFFFF;\s*background: (#[0-9A-Fa-f]{6})/)[1];
+  assert.ok(contraste("#FFFFFF", fondoBoton) >= 4.5, `botón ${fondoBoton}`);
+});

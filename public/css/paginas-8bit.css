@@ -11,7 +11,7 @@ body.pagina-8bit {
 body.pagina-8bit h1 {
   font-size: var(--t-3xl);
   text-transform: uppercase;
-  color: var(--masa);
+  color: var(--masa-texto);
   text-shadow: 4px 4px 0 var(--tinta);
 }
 body.pagina-8bit h2 { font-size: var(--t-xl); color: var(--crema); }
@@ -45,7 +45,7 @@ body.pagina-8bit .estado-resultado { font-family: var(--titulos); }
 
 /* Historia por capítulos */
 .retro-capitulo { border-left: 6px solid var(--masa); padding-left: var(--s-5); margin-bottom: var(--s-7); }
-.retro-capitulo h2 { color: var(--masa); font-size: var(--t-lg); }
+.retro-capitulo h2 { color: var(--masa-texto); font-size: var(--t-lg); }
 .retro-capitulo-numero { color: var(--diamante); font-size: var(--t-sm); margin: 0; }
 .retro-capitulo p, .retro-capitulo li { font-family: var(--texto); letter-spacing: .01em; text-transform: none; line-height: 1.8; }
 .retro-capitulo p { margin-bottom: var(--s-4); }
@@ -59,7 +59,7 @@ body.pagina-8bit .estado-resultado { font-family: var(--titulos); }
 /* Aire para leer: el texto a todo el ancho se veía como una pared de letras.
    Más interlineado, más espacio entre párrafos y títulos menos pegados. */
 body.pagina-8bit .legal h1 { margin-bottom: var(--s-4); }
-.legal h2 { margin: var(--s-8) 0 var(--s-4); font-size: var(--t-lg); line-height: 1.35; color: var(--masa); scroll-margin-top: var(--s-6); }
+.legal h2 { margin: var(--s-8) 0 var(--s-4); font-size: var(--t-lg); line-height: 1.35; color: var(--masa-texto); scroll-margin-top: var(--s-6); }
 .legal p, .legal li { font-family: var(--texto); letter-spacing: .01em; line-height: 1.85; color: var(--crema); }
 .legal p { margin-bottom: var(--s-5); }
 body.pagina-8bit .legal p, body.pagina-8bit .legal li { font-size: var(--t-md); }
