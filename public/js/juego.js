@@ -152,7 +152,7 @@ function iniciarJuego(doc = document) {
     hueco.classList.add("atrapada");
     setTimeout(() => hueco.classList.remove("atrapada"), 620);
     pintarPuntos();
-    decir(`${ganados > PUNTOS_POR_GALLETA ? `¡Combo ×${multiplicadorDe(racha)}! ` : ""}${puntos} puntos.`);
+    decir(ganados > PUNTOS_POR_GALLETA ? `¡Combo ×${multiplicadorDe(racha)}! ${puntos} puntos.` : `${puntos} puntos.`);
     if (reducido && aciertos >= huecos.length) terminar();
   };
 

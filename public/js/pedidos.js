@@ -923,7 +923,8 @@ class PedidoVista {
 
     this.$("poder-nivel").textContent = `Nivel ${p.nivel}`;
     this.$("poder-premio").textContent = p.siguiente
-      ? `${p.faltan === 1 ? "Falta" : "Faltan"} ${p.faltan} para el ${p.siguiente.porcentaje}%${p.siguiente.desde <= ENVIO_GRATIS_DESDE ? " + envío gratis" : ""}`
+      ? (p.faltan === 1 ? `Falta 1 para el ${p.siguiente.porcentaje}%${p.siguiente.desde <= ENVIO_GRATIS_DESDE ? " + envío gratis" : ""}`
+        : `Faltan ${p.faltan} para el ${p.siguiente.porcentaje}%${p.siguiente.desde <= ENVIO_GRATIS_DESDE ? " + envío gratis" : ""}`)
       : `${p.porcentaje}% de descuento: ¡nivel máximo!`;
     barra.classList.toggle("max", !p.siguiente);
 
@@ -1282,7 +1283,8 @@ export class CalculadoraCombos {
       for (const p of sabores) {
         const o = document.createElement("option");
         o.value = String(p.id);
-        o.textContent = `${p.nombre_sabor} (${pesos(Number(p.precio_venta))})`;
+        // El precio va en su propio trozo de texto: así idioma.js lo pasa a «$7,000 COP».
+        o.append(`${p.nombre_sabor} (`, pesos(Number(p.precio_venta)), ")");
         select.append(o);
       }
       label.append(select);

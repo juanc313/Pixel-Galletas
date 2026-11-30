@@ -198,7 +198,8 @@ export function nodo(id, datos = {}) {
       return {
         texto: [...intro,
           `Las barras son tres: ${BARRAS_STATS.map((b) => `${b.icono} ${b.nombre}`).join(", ")}. Dulce es qué tan dulce es, Chocolate es cuánto chocolate lleva, y Mezcla dice si es un solo sabor, la fusión de dos o todos combinados. Entre más cerca de ${STATS_MAX}, más fuerte.`,
-          `Los personajes: ${clases.map((x) => `${x.s.clase} es la ${x.sabor}`).join("; ")}.`,
+          // La lista cambia con el catálogo: en inglés se arma aparte (textos-en.js).
+          enIngles() ? EN.personajes(clases.map((x) => [x.s.clase, x.sabor])) : `Los personajes: ${clases.map((x) => `${x.s.clase} es la ${x.sabor}`).join("; ")}.`,
           "Todas son crujientes por fuera y suaves por dentro, por eso la textura no tiene barra.",
           "Las encuentras en el menú de galletas: en cada tarjeta toca «Ver stats». Si tocas «Ver el menú», te llevo allá."],
         opciones: [{ texto: "👀 Ver el menú", ancla: "catalogo" }, { texto: "🍪 Recomiéndame una", ir: "recomendar" }, VOLVER],
@@ -304,7 +305,7 @@ export function nodo(id, datos = {}) {
         if (!producto && catalogo.length) return { ...nodo("agotado", datos), recuerda: "agotado" };
         const ficha = resumenStats(antojo.sabor);
         return {
-          texto: [`Te recomiendo la ${antojo.sabor}${producto ? ` (${pesos(producto.precio)})` : ""}: ${antojo.frase}`,
+          texto: [producto ? `Te recomiendo la ${antojo.sabor} (${pesos(producto.precio)}): ${antojo.frase}` : `Te recomiendo la ${antojo.sabor}: ${antojo.frase}`,
             ...(ficha ? [`Su ficha de personaje: ${ficha} 🎮`] : [])],
           opciones: [
             producto ? { texto: "➕ Agregar al carrito", agregar: antojo.sabor } : { texto: "👀 Ver el menú", ancla: "catalogo" },
@@ -349,7 +350,9 @@ export function momentoProactivo(evento, { unidades = 0, items = [], ya = new Se
     // A un paso del domicilio gratis y del primer descuento.
     if (!combo && siguiente && siguiente.desde === ENVIO_GRATIS_DESDE && siguiente.desde - unidades <= 2) {
       const faltan = siguiente.desde - unidades;
-      return una("casi-gratis", `¡Pilas! ⚡ Te ${faltan === 1 ? "falta 1 galleta" : `faltan ${faltan} galletas`} para el ${siguiente.porcentaje}% de descuento y el domicilio GRATIS.`);
+      return una("casi-gratis", faltan === 1
+        ? `¡Pilas! ⚡ Te falta 1 galleta para el ${siguiente.porcentaje}% de descuento y el domicilio GRATIS.`
+        : `¡Pilas! ⚡ Te faltan ${faltan} galletas para el ${siguiente.porcentaje}% de descuento y el domicilio GRATIS.`);
     }
     if (combo) return una("combo", `¡COMBO! 🎁 Armaste el ${combo.nombre}. Precio fijo de ${pesos(combo.precio)}, ¡qué jugada!`);
     if (unidades !== 1) return null;

@@ -1,6 +1,8 @@
 // Recordatorio de la caja mensual: descarga un evento .ics que el teléfono
 // guarda en su calendario. Sin permisos de notificaciones, sin servidor y
 // sin suscripción: un archivo que el propio sistema abre.
+// Con el sitio en inglés, el evento se escribe en inglés (t usa el diccionario).
+import { t } from "./textos-en.js";
 const boton = document.getElementById("btn-recordar-mensual");
 const aviso = document.getElementById("mensual-recordatorio");
 
@@ -34,8 +36,8 @@ if (boton) {
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
       `DTSTART:${fechaLocal(inicio)}`,
       `DTEND:${fechaLocal(fin)}`,
-      `SUMMARY:${escapar("Pedir mi caja mensual Pixel Galletas")}`,
-      `DESCRIPTION:${escapar("Elige sabores y confirma por WhatsApp al 313 783 9935. Entrega gratis en Cúcuta y alrededores.")}`,
+      `SUMMARY:${escapar(t("Pedir mi caja mensual Pixel Galletas"))}`,
+      `DESCRIPTION:${escapar(t("Elige sabores y confirma por WhatsApp al 313 783 9935. Entrega gratis en Cúcuta y alrededores."))}`,
       `URL:${location.origin}`,
       "END:VEVENT",
       "END:VCALENDAR",

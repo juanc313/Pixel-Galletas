@@ -50,6 +50,18 @@ const VOCABULARIO = {
   // Carrito flotante (`${n} ${"galleta"/"galletas"} · ${total}`).
   "{0} galletas · {1}": "{0} cookies · {1}",
   "{0} galleta · {1}": "{0} cookie · {1}",
+  // Marcador del minijuego («Rango: » + nombre en negrita) y los puntos de cada
+  // galleta atrapada (`${puntos} puntos.`: una sola palabra fija, el filtro la
+  // descarta como si fuera una clave).
+  "Rango:": "Rank:",
+  "{0} puntos.": "{0} points.",
+  // Listas que Pixelito arma uniendo tablas fijas del código (stats-sabores.js
+  // y DESCUENTOS de pedidos.js). Si esas tablas cambian, hay que cambiar esto.
+  "🍬 Dulce, 🍫 Chocolate, 🌈 Mezcla": "🍬 Sweet, 🍫 Chocolate, 🌈 Mix",
+  "5% desde 12, 8% desde 24, 10% desde 48": "5% from 12, 8% from 24, 10% from 48",
+  // Servidor: «De Pixel Monster solo quedan 2 unidades».
+  unidad: "unit",
+  unidades: "units",
 };
 
 const CONTEXTO ="Sitio web de Pixel Galletas, una tienda pequeña de galletas tipo Nueva York con temática de " +
@@ -160,7 +172,6 @@ function juntarPrecios(nodo, motor, salida) {
 // partes variables que estén en el diccionario (y los precios a COP).
 // textos-en.js ya está en inglés (mensajes de WhatsApp e imágenes).
 const JS_EXCLUIDOS = new Set(["idioma.js", "sw.js", "textos-en.js"]);
-const RE_CADENA = /(["'`])((?:\\.|(?!\1)[^\\])*?)\1/gs;
 const RE_LETRAS = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/;
 
 function esTextoVisible(cadena) {
@@ -186,23 +197,93 @@ function esTextoVisible(cadena) {
 
 // Una plantilla solo sirve si tiene al menos 5 letras fijas: «{0} {1}» o
 // «{0}: {1}» confundirían al motor con cualquier texto («Nivel {0} · {1}» sí).
+// Tampoco sirve si empieza con dos partes variables seguidas Y termina en otra
+// («{0} {1} para el {2}%{3}»): queda abierta por los dos lados, así que el
+// motor la aplicaba a frases que no eran suyas («¡Pilas! Te faltan 2 galletas
+// para el 10% de descuento…» salía mitad en inglés). «{0} {1} en el menú» sí
+// sirve: termina en texto fijo.
 function plantillaUtil(plantilla) {
   const letras = plantilla.replace(/\{\d+\}/g, "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || [];
+  if (/^\{\d+\}\s*\{\d+\}/.test(plantilla) && /\{\d+\}$/.test(plantilla)) return false;
   return letras.length >= 5;
+}
+
+// Lee las cadenas de un archivo JS: "texto", 'texto' y `plantillas`, también
+// las que van DENTRO de otra plantilla (`Son ${lista.map((x) => `${x} y`)}`).
+// Una expresión regular no puede seguir ese anidamiento, por eso se recorre
+// carácter por carácter. Cada parte variable de una plantilla queda como «${}».
+// Devuelve [{ comilla, cadena }]. Con soloPrimera, solo la plantilla con la
+// que empieza el código (sin las que lleva dentro).
+function leerCadenas(codigo, { soloPrimera = false } = {}) {
+  const salida = [];
+  const n = codigo.length;
+  let i = 0;
+  let previo = ""; // último carácter con contenido: decide si «/» abre una regex
+  const ESCAPES = { n: " ", t: " ", r: "" };
+  const escape = () => { const c = codigo[i + 1]; i += 2; return c in ESCAPES ? ESCAPES[c] : c; };
+  function comillas(q) {
+    let s = ""; i++;
+    while (i < n && codigo[i] !== q && codigo[i] !== "\n") s += codigo[i] === "\\" ? escape() : codigo[i++];
+    i++;
+    salida.push({ comilla: q, cadena: s });
+  }
+  function plantilla() {
+    let s = ""; i++;
+    while (i < n && codigo[i] !== "`") {
+      if (codigo[i] === "\\") { s += escape(); continue; }
+      if (codigo[i] === "$" && codigo[i + 1] === "{") { i += 2; expresion(); s += "${}"; continue; }
+      s += codigo[i++];
+    }
+    i++;
+    salida.push({ comilla: "`", cadena: s });
+  }
+  function expresion() { // hasta la llave que la cierra
+    let prof = 0;
+    while (i < n) {
+      const c = codigo[i];
+      if (c === "}" && prof === 0) { i++; return; }
+      if (c === "{") prof++;
+      else if (c === "}") prof--;
+      if (c === "`") { plantilla(); continue; }
+      if (c === '"' || c === "'") { comillas(c); continue; }
+      i++;
+    }
+  }
+  while (i < n) {
+    const c = codigo[i];
+    if (c === "/" && codigo[i + 1] === "/") { while (i < n && codigo[i] !== "\n") i++; continue; }
+    if (c === "/" && codigo[i + 1] === "*") { const fin = codigo.indexOf("*/", i + 2); i = fin < 0 ? n : fin + 2; continue; }
+    if (c === "/" && (previo === "" || /[(,=:[!&|?{};]/.test(previo))) { // una regex: se salta entera
+      i++;
+      let clase = false;
+      while (i < n && codigo[i] !== "\n") {
+        const d = codigo[i];
+        if (d === "\\") { i += 2; continue; }
+        if (d === "[") clase = true;
+        else if (d === "]") clase = false;
+        else if (d === "/" && !clase) break;
+        i++;
+      }
+      i++;
+      previo = "x";
+      continue;
+    }
+    if (c === '"' || c === "'") { comillas(c); previo = "x"; continue; }
+    if (c === "`") { plantilla(); if (soloPrimera) return salida.slice(-1); previo = "x"; continue; }
+    if (!/\s/.test(c)) previo = c;
+    i++;
+  }
+  return salida;
 }
 
 function juntarTextosJs(motor, salida) {
   const carpeta = path.join(PUBLICO, "js");
   for (const archivo of fs.readdirSync(carpeta).filter((f) => f.endsWith(".js") && !JS_EXCLUIDOS.has(f)).sort()) {
-    const codigo = fs.readFileSync(path.join(carpeta, archivo), "utf8")
-      .replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
-    let m;
-    while ((m = RE_CADENA.exec(codigo))) {
-      const cadena = m[2].replace(/\\n/g, " ").replace(/\\(["'`\\])/g, "$1");
+    for (const { comilla, cadena } of leerCadenas(fs.readFileSync(path.join(carpeta, archivo), "utf8"))) {
       if (!esTextoVisible(cadena)) continue;
-      if (m[1] === "`" && /\$\{/.test(cadena)) {
-        let i = 0;
-        const plantilla = motor.normalizar(cadena.replace(/\$\{[^}]*\}/g, () => `{${i++}}`));
+      if (comilla === "`" && cadena.includes("${}")) {
+        let k = 0;
+        const plantilla = motor.normalizar(cadena.replace(/\$\{\}/g, () => `{${k++}}`));
         if (plantillaUtil(plantilla)) salida.plantillas.add(plantilla);
       } else {
         salida.textos.add(motor.normalizar(cadena));
@@ -215,7 +296,13 @@ function juntarTextosJs(motor, salida) {
 // ---------- Mensajes que manda el servidor (src) ----------
 // Errores y avisos de la API que la página muestra tal cual («No encontramos
 // un pedido con ese número y teléfono…», «Credenciales inválidas»).
+// También los que llevan partes variables (`El sabor ${nombre} está agotado`),
+// los de errorInterno(res, "Error al …") y los avisos de los límites de
+// intentos (src/middlewares/limites.js), que antes se quedaban en español.
 const RE_MENSAJE_API = /\b(?:error|mensaje)\s*:\s*"([^"\\]{8,})"/g;
+const RE_MENSAJE_PLANTILLA = /\b(?:error|mensaje)\s*:\s*`/g;
+const RE_ERROR_INTERNO = /errorInterno\(\s*res\s*,\s*"([^"\\]{8,})"/g;
+const RE_AVISO_LIMITE = /^\s*"([^"\\]{15,})",?\s*$/gm;
 
 function juntarMensajesServidor(motor, salida, carpeta = path.join(RAIZ, "src")) {
   for (const entrada of fs.readdirSync(carpeta, { withFileTypes: true })) {
@@ -225,6 +312,18 @@ function juntarMensajesServidor(motor, salida, carpeta = path.join(RAIZ, "src"))
     let m;
     const codigo = fs.readFileSync(ruta, "utf8");
     while ((m = RE_MENSAJE_API.exec(codigo))) salida.textos.add(motor.normalizar(m[1]));
+    while ((m = RE_ERROR_INTERNO.exec(codigo))) salida.textos.add(motor.normalizar(m[1]));
+    if (entrada.name === "limites.js") {
+      while ((m = RE_AVISO_LIMITE.exec(codigo))) salida.textos.add(motor.normalizar(m[1]));
+    }
+    // Plantillas: se leen desde la comilla con el mismo lector del JS del sitio.
+    while ((m = RE_MENSAJE_PLANTILLA.exec(codigo))) {
+      const [primera] = leerCadenas(codigo.slice(m.index + m[0].length - 1), { soloPrimera: true });
+      if (!primera || !primera.cadena.includes("${}")) continue;
+      let k = 0;
+      const plantilla = motor.normalizar(primera.cadena.replace(/\$\{\}/g, () => `{${k++}}`));
+      if (plantillaUtil(plantilla)) salida.plantillas.add(plantilla);
+    }
   }
   return salida;
 }
@@ -249,7 +348,8 @@ function descripcionesDeSabores(respuesta, motor) {
 
 async function juntarSabores(motor, salida, url = API_SABORES) {
   try {
-    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    // Máximo 15 s: con la red lenta el script no se queda esperando para siempre.
+    const r = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(`respondió ${r.status}`);
     const descripciones = descripcionesDeSabores(await r.json(), motor);
     for (const d of descripciones) salida.textos.add(d);
@@ -431,4 +531,4 @@ if (require.main === module) {
 }
 
 module.exports = { analizar, decodificarHtml, aPeticion, deRespuesta, protegerNombres, juntarTextos, cargarMotor, precioEnIngles,
-  esTextoVisible, plantillaUtil, mismasVariables, descripcionesDeSabores, NO_TRADUCIR };
+  esTextoVisible, plantillaUtil, mismasVariables, descripcionesDeSabores, leerCadenas, NO_TRADUCIR };

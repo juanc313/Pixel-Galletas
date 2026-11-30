@@ -315,3 +315,46 @@ test("Traducir: los textos ya en inglés (textos-en.js) no se mandan a DeepL", (
   const todos = [...salida.textos, ...salida.plantillas];
   assert.ok(!todos.some((t) => /Pixelito sent me|Mission complete|place an order/.test(t)));
 });
+
+// ---------- 1.15.1: textos que el script no encontraba ----------
+test("Traducir: lee las plantillas que van dentro de otra plantilla", () => {
+  const codigo = 'const a = `Las barras: ${lista.map((b) => `${b.icono} ${b.nombre}`).join(", ")}. Fin`; // `comentario ${x}`\n' +
+    "const r = /no `es` texto/g; const c = 'Hola \\'mundo\\'';";
+  const cadenas = traducir.leerCadenas(codigo).map((c) => c.cadena);
+  assert.ok(cadenas.includes("Las barras: ${}. Fin"), "la de afuera, con su parte variable");
+  assert.ok(cadenas.includes("${} ${}"), "la de adentro también se lee");
+  assert.ok(cadenas.includes(", "));
+  assert.ok(cadenas.includes("Hola 'mundo'"));
+  assert.ok(!cadenas.some((c) => /comentario|no `es`/.test(c)), "ni comentarios ni expresiones regulares");
+  assert.deepEqual(traducir.leerCadenas("`Uno ${`dos ${x}`} tres` + `cuatro`", { soloPrimera: true }).map((c) => c.cadena), ["Uno ${} tres"]);
+});
+
+test("Traducir: descarta plantillas abiertas por los dos lados", () => {
+  assert.equal(traducir.plantillaUtil("{0} {1} para el {2}%{3}"), false);
+  assert.equal(traducir.plantillaUtil("{0} {1} en el menú"), true, "termina en texto fijo: sirve");
+  assert.equal(traducir.plantillaUtil("Faltan {0} para el {1}%{2}"), true);
+});
+
+test("Traducir: junta los mensajes del servidor con partes variables y los de los límites", () => {
+  const { salida } = traducir.juntarTextos(traducir.cargarMotor());
+  for (const p of ["El sabor {0} está agotado por ahora", "De {0} solo quedan {1} {2}", "Alguien se adelantó con {0}: ya no quedan unidades suficientes. Revisa tu carrito e inténtalo de nuevo."]) {
+    assert.ok(salida.plantillas.has(p), p);
+  }
+  assert.ok(salida.textos.has("Demasiados intentos de acceso. Espera unos minutos e inténtalo de nuevo."));
+  assert.ok(salida.textos.has("Error al crear el pedido"));
+});
+
+test("Idioma: con el diccionario real, Pixelito, el juego y el servidor salen enteros en inglés", () => {
+  const t = new Traductor(JSON.parse(leer("public/i18n/en.json")));
+  assert.equal(t.buscar("¡Pilas! ⚡ Te faltan 2 galletas para el 5% de descuento y el domicilio GRATIS."),
+    "Heads up! ⚡ Just 2 more cookies for 5% off and FREE delivery.");
+  assert.equal(t.buscar("Faltan 3 para el 5% + envío gratis"), "3 more for 5% off + free delivery");
+  assert.equal(t.buscar("¡Combo ×2! 30 puntos."), "Combo ×2! 30 points.");
+  assert.equal(t.buscar("45 puntos."), "45 points.");
+  assert.equal(t.buscar("Rango: "), "Rank:");
+  assert.equal(t.buscar("El sabor Pixel Monster está agotado por ahora"), "Pixel Monster is currently out of stock");
+  assert.equal(t.buscar("De Pixel Monster solo quedan 2 unidades"), "Only 2 units of Pixel Monster left");
+  assert.match(t.buscar("Las barras son tres: 🍬 Dulce, 🍫 Chocolate, 🌈 Mezcla. Dulce es qué tan dulce es, Chocolate es cuánto chocolate lleva, y Mezcla dice si es un solo sabor, la fusión de dos o todos combinados. Entre más cerca de 5, más fuerte."),
+    /^There are three bars: 🍬 Sweet, 🍫 Chocolate, 🌈 Mix\. .* The closer to 5, the stronger\.$/);
+  assert.equal(t.buscar("$ 7.000"), "$7,000 COP", "el precio del selector del combo, en su propio trozo de texto");
+});

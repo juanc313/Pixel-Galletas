@@ -6,6 +6,27 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.15.1 · Parche «Sin cabos sueltos»
+*29 de noviembre de 2026*
+
+- **Pixelito, completo en inglés:** la explicación de las fichas de
+  personaje, la lista de personajes, el bonus por cantidad y «Te recomiendo
+  la…» ya no se quedan en español. Su aviso de «¡Pilas! Te faltan…» salía
+  mitad en inglés y mitad en español; ahora sale entero.
+- **Clases bien traducidas:** el Caballero es «Knight» (no «Gentleman») y el
+  Guerrero es «Warrior».
+- **Minijuego:** «¡Combo ×2!», los puntos y el «Rango» también en inglés.
+- **Avisos del servidor:** «El sabor … está agotado», «solo quedan…»,
+  «alguien se adelantó…», los avisos de demasiados intentos y los errores
+  generales salen en inglés.
+- **Combo personalizado:** los precios del selector de sabores se escriben
+  «$7,000 COP».
+- **Recordatorio de la caja mensual:** el evento del calendario se guarda en
+  inglés si el sitio está en inglés.
+- Por dentro: el script de traducción ahora lee los textos que el código arma
+  por partes (plantillas dentro de plantillas y mensajes del servidor con
+  datos variables), que antes no encontraba.
+
 ## 1.15 · Hello, gamer
 *28 de noviembre de 2026*
 

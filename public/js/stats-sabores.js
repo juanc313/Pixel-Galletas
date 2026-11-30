@@ -7,6 +7,8 @@
 // combinados (5). Todas son crujientes por fuera y suaves por dentro, así que
 // la textura no es una barra. Un sabor creado desde el panel no tiene ficha:
 // mejor sin stats que inventadas.
+import { t } from "./textos-en.js";
+
 export const STATS_MAX = 5;
 export const STATS = {
   "monster":         { clase: "🧙 Mago",       dulce: 4, chocolate: 2, mezcla: 1 },
@@ -32,5 +34,7 @@ export const statsDe = (idSab) => STATS[idSab] || null;
 export function resumenStats(nombre) {
   const s = statsDe(idSabor(nombre));
   if (!s) return null;
-  return [s.clase, ...BARRAS_STATS.map((b) => `${b.icono} ${s[b.clave]}/${STATS_MAX}`)].join(" · ");
+  // La clase va traducida: queda dentro de una frase armada que el diccionario
+  // no puede partir («⚔️ Guerrero · 🍬 3/5…» → «⚔️ Warrior · 🍬 3/5…»).
+  return [t(s.clase), ...BARRAS_STATS.map((b) => `${b.icono} ${s[b.clave]}/${STATS_MAX}`)].join(" · ");
 }
