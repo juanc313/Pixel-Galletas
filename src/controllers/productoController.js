@@ -31,6 +31,7 @@ class ProductoController {
       const { nombre_sabor, descripcion, precio_venta } = req.body;
       if (!nombre_sabor || typeof nombre_sabor !== "string") return res.status(400).json({ error: "nombre_sabor es obligatorio y debe ser texto" });
       if (!precioValido(precio_venta)) return res.status(400).json({ error: PRECIO_INVALIDO });
+      if (descripcion !== undefined && descripcion !== null && typeof descripcion !== "string") return res.status(400).json({ error: "descripcion debe ser texto" });
       const disponible = leerDisponibilidad(req.body.cantidad_disponible);
       if (disponible.invalido) return res.status(400).json({ error: ERROR_DISPONIBILIDAD });
       const nuevoProducto = await Producto.crear({
@@ -38,6 +39,8 @@ class ProductoController {
       });
       return res.status(201).json(nuevoProducto);
     } catch (error) {
+      // Dos sabores no pueden llamarse igual (UNIQUE en la base de datos).
+      if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "Ya existe un sabor con ese nombre" });
       return errorInterno(res, "Error al crear producto", error);
     }
   }
@@ -70,6 +73,9 @@ class ProductoController {
       if (req.body.nombre_sabor !== undefined && typeof req.body.nombre_sabor !== "string") {
         return res.status(400).json({ error: "nombre_sabor debe ser texto" });
       }
+      if (req.body.descripcion !== undefined && req.body.descripcion !== null && typeof req.body.descripcion !== "string") {
+        return res.status(400).json({ error: "descripcion debe ser texto" });
+      }
       if (req.body.precio_venta !== undefined && !precioValido(req.body.precio_venta)) {
         return res.status(400).json({ error: PRECIO_INVALIDO });
       }
@@ -81,6 +87,7 @@ class ProductoController {
       }
       return res.json(actualizado);
     } catch (error) {
+      if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "Ya existe un sabor con ese nombre" });
       return errorInterno(res, "Error al actualizar producto", error);
     }
   }

@@ -87,6 +87,9 @@ class UsuarioController {
       if ((nombre !== undefined && typeof nombre !== "string") || (correo !== undefined && typeof correo !== "string")) {
         return res.status(400).json({ error: "nombre y correo deben ser texto" });
       }
+      if (correo !== undefined && correo.length > 150) {
+        return res.status(400).json({ error: "El correo no puede tener más de 150 caracteres" });
+      }
       if (rol !== undefined && !["cliente", "admin"].includes(rol)) {
         return res.status(400).json({ error: "rol debe ser 'cliente' o 'admin'" });
       }
@@ -96,6 +99,8 @@ class UsuarioController {
       const actualizado = await Usuario.actualizar(req.params.id, req.body);
       return res.json(actualizado);
     } catch (error) {
+      // El correo es único: si ya lo usa otra cuenta, se dice tal cual (antes: «Error interno»).
+      if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "Ya existe un usuario con ese correo" });
       return errorInterno(res, "Error al actualizar usuario", error);
     }
   }

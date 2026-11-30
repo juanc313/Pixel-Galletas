@@ -996,5 +996,12 @@
   "5% desde 12, 8% desde 24, 10% desde 48": "5% from 12, 8% from 24, 10% from 48",
   "unidad": "unit",
   "unidades": "units",
-  "{0} puntos.": "{0} points."
+  "{0} puntos.": "{0} points.",
+  "Completa este campo.": "Please fill out this field.",
+  "Elige una opción de la lista.": "Please choose an option from the list.",
+  "Escribe un correo válido (ej. nombre@correo.com).": "Enter a valid email address (e.g., name@email.com).",
+  "Escribe al menos {0} caracteres.": "Enter at least {0} characters.",
+  "Escribe un número entre {0} y {1}.": "Enter a number between {0} and {1}.",
+  "descripcion debe ser texto": "description must be text",
+  "Ya existe un sabor con ese nombre": "A flavor with that name already exists"
 }

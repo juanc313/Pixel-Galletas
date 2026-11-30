@@ -468,3 +468,22 @@ test("Teléfono: exige de 7 a 15 dígitos de verdad al pedir y al consultar", as
     assert.notEqual((await consultar(bueno)).estado, 400, `consultar con ${bueno}`);
   }
 });
+
+// ---------- 1.15.3: mensajes claros en el panel ----------
+test("Panel: un correo o un sabor repetido da 409 con mensaje claro, no «Error interno»", async () => {
+  const otro = db.agregarUsuario("Otra", "otra@x.com", await bcrypt.hash("clave-otra", 10), "cliente");
+  db.agregarUsuario("Tercera", "tercera@x.com", await bcrypt.hash("clave-3", 10), "cliente");
+  const r = await llamar("PUT", `/api/usuarios/${otro}`, { correo: "tercera@x.com" }, tokAdmin);
+  assert.equal(r.estado, 409);
+  assert.equal(r.datos.error, "Ya existe un usuario con ese correo");
+  assert.equal((await llamar("PUT", `/api/usuarios/${otro}`, { correo: "x".repeat(151) }, tokAdmin)).estado, 400);
+
+  const nuevo = await llamar("POST", "/api/productos", { nombre_sabor: "Pixel Prueba Única", precio_venta: 7000 }, tokAdmin);
+  assert.equal(nuevo.estado, 201);
+  const repetido = await llamar("POST", "/api/productos", { nombre_sabor: "Pixel Prueba Única", precio_venta: 7000 }, tokAdmin);
+  assert.equal(repetido.estado, 409);
+  assert.equal(repetido.datos.error, "Ya existe un sabor con ese nombre");
+  const conObjeto = await llamar("PUT", `/api/productos/${nuevo.datos.id}`, { descripcion: { a: 1 } }, tokAdmin);
+  assert.equal(conObjeto.estado, 400);
+  assert.equal(conObjeto.datos.error, "descripcion debe ser texto");
+});

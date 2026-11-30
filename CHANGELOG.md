@@ -6,6 +6,20 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.15.3 · Parche «Detalles de la casa»
+*30 de noviembre de 2026*
+
+- **Avisos de los formularios en el idioma del sitio:** «Completa este
+  campo», «Escribe un correo válido», «Escribe al menos 8 caracteres» y
+  similares ahora salen en español o en inglés según el botón ES · EN. Antes
+  salían en el idioma del navegador, aunque el sitio estuviera en otro.
+- **Visitas repetidas más rápidas:** el navegador guarda las imágenes, el
+  audio y el video por una semana, y las fuentes por un mes, en vez de
+  preguntar por ellas en cada visita.
+- **Panel más claro:** si al editar un usuario se pone un correo que ya usa
+  otra cuenta, o si se crea un sabor con un nombre repetido, el panel lo dice
+  así y no con «Error interno». La descripción de un sabor solo acepta texto.
+
 ## 1.15.2 · Parche «A plena luz»
 *30 de noviembre de 2026*
 

@@ -1,4 +1,7 @@
 // Base de datos simulada en memoria: permite probar la API sin MySQL.
+// Igual que MySQL con una clave UNIQUE repetida (correo del usuario, nombre del sabor).
+const duplicado = () => Object.assign(new Error("Duplicate entry"), { code: "ER_DUP_ENTRY" });
+
 function instalarDbFalsa() {
   const usuarios = [], productos = [], pedidos = [], detalles = [], eventos = [], carrito = [];
   let uid = 1, pid = 1, did = 1, dtdid = 1, eid = 1;
@@ -9,9 +12,9 @@ function instalarDbFalsa() {
       if (sql.startsWith("INSERT INTO usuarios")) { usuarios.push({ id: uid, nombre: p[0], correo: p[1], contrasena: p[2], rol: p[3], creado_en: new Date() }); return [{ insertId: uid++ }]; }
       if (sql.startsWith("SELECT id, nombre, correo, rol, creado_en FROM usuarios WHERE id")) return [usuarios.filter((u) => u.id == p[0]).map(sinClave)];
       if (sql.startsWith("SELECT id, nombre, correo, rol, creado_en FROM usuarios ORDER")) return [usuarios.map(sinClave)];
-      if (sql.startsWith("UPDATE usuarios")) { const u = usuarios.find((x) => x.id == p[3]); if (u) { u.nombre = p[0] ?? u.nombre; u.correo = p[1] ?? u.correo; u.rol = p[2] ?? u.rol; } return [{}]; }
+      if (sql.startsWith("UPDATE usuarios")) { if (p[1] != null && usuarios.some((x) => x.correo === p[1] && x.id != p[3])) throw duplicado(); const u = usuarios.find((x) => x.id == p[3]); if (u) { u.nombre = p[0] ?? u.nombre; u.correo = p[1] ?? u.correo; u.rol = p[2] ?? u.rol; } return [{}]; }
       if (sql.startsWith("DELETE FROM usuarios")) { const i = usuarios.findIndex((x) => x.id == p[0]); if (i >= 0) usuarios.splice(i, 1); return [{ affectedRows: i >= 0 ? 1 : 0 }]; }
-      if (sql.startsWith("INSERT INTO productos")) { productos.push({ id: pid, nombre_sabor: p[0], descripcion: p[1], precio_venta: p[2], cantidad_disponible: p[3] ?? null, creado_en: new Date() }); return [{ insertId: pid++ }]; }
+      if (sql.startsWith("INSERT INTO productos")) { if (productos.some((x) => x.nombre_sabor === p[0])) throw duplicado(); productos.push({ id: pid, nombre_sabor: p[0], descripcion: p[1], precio_venta: p[2], cantidad_disponible: p[3] ?? null, creado_en: new Date() }); return [{ insertId: pid++ }]; }
       if (sql.startsWith("SELECT * FROM productos WHERE id")) return [productos.filter((x) => x.id == p[0])];
       if (sql.startsWith("SELECT * FROM productos ORDER")) return [productos];
       // Inventario. Estos tres van ANTES de la rama genérica de UPDATE productos.
@@ -37,7 +40,7 @@ function instalarDbFalsa() {
         if (x) x.cantidad_disponible = p[0];
         return [{ affectedRows: x ? 1 : 0 }];
       }
-      if (sql.startsWith("UPDATE productos")) { const x = productos.find((y) => y.id == p[3]); if (x) { x.nombre_sabor = p[0] ?? x.nombre_sabor; x.descripcion = p[1] ?? x.descripcion; x.precio_venta = p[2] ?? x.precio_venta; } return [{}]; }
+      if (sql.startsWith("UPDATE productos")) { if (p[0] != null && productos.some((y) => y.nombre_sabor === p[0] && y.id != p[3])) throw duplicado(); const x = productos.find((y) => y.id == p[3]); if (x) { x.nombre_sabor = p[0] ?? x.nombre_sabor; x.descripcion = p[1] ?? x.descripcion; x.precio_venta = p[2] ?? x.precio_venta; } return [{}]; }
       if (sql.startsWith("DELETE FROM productos")) { const i = productos.findIndex((x) => x.id == p[0]); if (i >= 0) productos.splice(i, 1); return [{ affectedRows: i >= 0 ? 1 : 0 }]; }
       if (sql.startsWith("INSERT INTO pedidos")) { pedidos.push({ id: did, usuario_id: p[0], cliente_nombre: p[1], cliente_telefono: p[2], direccion: p[3], entrega: p[4], envio: p[5], notas: p[6], total: p[7], descuento: p[8], visita: p[9] ?? null, estado: "pendiente", creado_en: new Date() }); return [{ insertId: did++ }]; }
       if (sql.startsWith("INSERT INTO pedido_detalles")) { detalles.push({ id: dtdid++, pedido_id: p[0], producto_id: p[1], nombre_sabor: p[2], precio_unitario: p[3], cantidad: p[4] }); return [{ insertId: dtdid }]; }

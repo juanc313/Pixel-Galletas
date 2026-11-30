@@ -59,7 +59,9 @@ test("Botón flotante de WhatsApp: la lista de la portada le deja espacio en el 
 test("Teléfono mal escrito: mensaje claro en vez del genérico del navegador", () => {
   const js = leer("public/js/arranque.js");
   assert.match(js, /document\.addEventListener\("invalid", function \(e\) \{/);
-  assert.match(js, /campo\.type !== "tel"/);
+  assert.match(js, /campo\.type === "tel"/);
+  // 1.15.3: los demás campos también llevan aviso propio, que idioma.js traduce.
+  assert.match(js, /"Completa este campo\."/);
   assert.match(js, /de 7 a 15 dígitos \(ej\. 300 123 4567\)/);
 });
 

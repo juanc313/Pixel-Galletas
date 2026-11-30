@@ -143,17 +143,37 @@ var MENSAJE_TELEFONO = "Escribe tu número de WhatsApp: de 7 a 15 dígitos (ej. 
 function enIdioma(texto) {
   return window.PixelIdioma ? window.PixelIdioma.t(texto) : texto;
 }
+// Los demás campos también: sin esto, el aviso («Completa este campo») salía
+// en el idioma del navegador y no en el del sitio (en inglés quedaba en
+// español). Mismas reglas que el navegador, con textos propios.
+function mensajeDeCampo(campo) {
+  var v = campo.validity;
+  if (campo.type === "tel") {
+    if (v.valueMissing) return "Escribe tu número de WhatsApp.";
+    return v.valid ? "" : MENSAJE_TELEFONO;
+  }
+  if (v.valueMissing) return campo.tagName === "SELECT" ? "Elige una opción de la lista." : "Completa este campo.";
+  if (v.typeMismatch && campo.type === "email") return "Escribe un correo válido (ej. nombre@correo.com).";
+  // Plantillas (`…${}…`): así el script de traducción las encuentra.
+  if (v.tooShort) return `Escribe al menos ${campo.minLength} caracteres.`;
+  if ((v.rangeUnderflow || v.rangeOverflow) && campo.min !== "" && campo.max !== "") {
+    return `Escribe un número entre ${campo.min} y ${campo.max}.`;
+  }
+  return ""; // otro caso: queda el aviso del navegador
+}
 document.addEventListener("invalid", function (e) {
   var campo = e.target;
-  if (!campo || campo.type !== "tel") return;
+  if (!campo || !campo.setCustomValidity) return;
   campo.setCustomValidity("");
-  if (campo.validity.valueMissing) campo.setCustomValidity(enIdioma("Escribe tu número de WhatsApp."));
-  else if (!campo.validity.valid) campo.setCustomValidity(enIdioma(MENSAJE_TELEFONO));
+  var mensaje = mensajeDeCampo(campo);
+  if (mensaje) campo.setCustomValidity(enIdioma(mensaje));
 }, true);
-document.addEventListener("input", function (e) {
+function limpiarAviso(e) {
   // Al corregir, se borra el mensaje para que el navegador vuelva a revisar.
-  if (e.target && e.target.type === "tel") e.target.setCustomValidity("");
-}, true);
+  if (e.target && e.target.setCustomValidity && e.target.validity && e.target.validity.customError) e.target.setCustomValidity("");
+}
+document.addEventListener("input", limpiarAviso, true);
+document.addEventListener("change", limpiarAviso, true);
 
 // Sustituye el antiguo onerror inline de efectos.js (la CSP lo bloquearía): si
 // el módulo no carga, se muestra la página sin animaciones.
