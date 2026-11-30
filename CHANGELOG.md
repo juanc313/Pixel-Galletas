@@ -6,6 +6,23 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.17 · Menú de bolsillo
+*30 de noviembre de 2026*
+
+- **El menú también sin conexión:** cada vez que alguien ve el catálogo con
+  internet, el sitio guarda una copia liviana en su teléfono (sabores,
+  descripciones, precios y la foto chica de cada galleta). Si después abre la
+  página o la app sin señal, debajo del aviso de «Sin conexión» aparece el
+  **Menú guardado** con todo eso.
+- **Con fecha y sin engaños:** el menú dice de qué día son los precios y
+  recuerda que para pedir se necesita conexión. Los sabores que estaban
+  agotados se ven así.
+- **También en inglés:** «Saved menu», con los precios en «$8,000 COP».
+- Las fotos chicas de los sabores quedan guardadas aparte para que no se
+  borren por el límite de la caché.
+- Si alguien nunca vio el catálogo con internet, la página sin conexión se ve
+  igual que antes.
+
 ## 1.16.1 · Parche «Termómetro de idiomas»
 *30 de noviembre de 2026*
 

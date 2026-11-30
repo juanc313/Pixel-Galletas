@@ -2840,6 +2840,26 @@ body:has(.menu.abierto) .actualizar-aviso { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .pixelito-aviso { animation: mision-pixelito 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
 }
+/* Menú guardado (offline.js): una fila por sabor con foto, nombre,
+   descripción y precio. */
+.menu-guardado { margin-top: var(--s-6); }
+.menu-guardado-nota { color: var(--suave); }
+.menu-guardado-lista { display: grid; gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+.menu-guardado-item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3);
+  padding: var(--s-3); background: var(--tinta); box-shadow: var(--px-3-suave); }
+.menu-guardado-item img { width: 4rem; height: 4rem; object-fit: cover; }
+.menu-guardado-item div { display: grid; gap: var(--s-1); min-width: 0; }
+.menu-guardado-item small { color: var(--suave); line-height: 1.4; }
+.menu-guardado-precio { font-family: var(--titulos); color: var(--masa-texto); white-space: nowrap; }
+.menu-guardado-item.agotado { opacity: .6; }
+.menu-guardado-item.agotado .menu-guardado-precio { font-family: var(--texto); font-size: var(--t-sm); color: var(--suave); }
+/* Sin foto, el nombre ocupa su lugar. */
+.menu-guardado-item:not(:has(img)) { grid-template-columns: 1fr auto; }
+@media (max-width: 26rem) {
+  .menu-guardado-item { grid-template-columns: auto 1fr; }
+  .menu-guardado-precio { grid-column: 2; }
+  .menu-guardado-item:not(:has(img)) .menu-guardado-precio { grid-column: 1; }
+}
 
 /* ===== Pulido: nada tapa lo que se vende ===================================
    Las piezas flotantes ceden el sitio al catálogo y al pedido, y en el tema

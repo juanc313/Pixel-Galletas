@@ -75,7 +75,7 @@ function cargarSw(red) {
     await Promise.all(esperas);
     return final;
   };
-  return { caches, instalar, pedir, extra: () => caches.almacen.get("pixel-galletas-extra-v6") };
+  return { caches, instalar, pedir, extra: () => caches.almacen.get("pixel-galletas-extra-v7") };
 }
 
 // Una respuesta con type "basic", que es lo que da la red para el propio sitio.
@@ -203,4 +203,29 @@ test("Fuentes: Rubik baja un solo archivo y el CSS no tiene comentarios // que a
   assert.doesNotMatch(fuentes, /^\/\//m);
   assert.doesNotMatch(fuentes, /rubik-(500|700)/);
   assert.equal(fuentes.match(/fonts\/rubik-400-latin\.woff2/g).length, 1);
+});
+
+// ---------- 1.17: menú sin conexión ----------
+test("Menú sin conexión: el catálogo guarda una copia liviana con fecha y foto chica", async () => {
+  const { guardarMenu, CLAVE_MENU_GUARDADO, Producto } = await import("../public/js/productos.js");
+  const almacen = { datos: {}, setItem(k, v) { this.datos[k] = v; }, getItem(k) { return this.datos[k] ?? null; } };
+  const productos = [
+    new Producto({ id: 1, nombre_sabor: "Pixel Monster", descripcion: "Azul monstruo", precio_venta: "8000.00", cantidad_disponible: null }),
+    new Producto({ id: 2, nombre_sabor: "Pixel Inventado", descripcion: null, precio_venta: "7000", cantidad_disponible: 0 }),
+  ];
+  const menu = guardarMenu(productos, almacen, new Date("2026-11-30T15:00:00Z"));
+  assert.deepEqual(JSON.parse(almacen.datos[CLAVE_MENU_GUARDADO]), menu);
+  assert.equal(menu.guardado, "2026-11-30T15:00:00.000Z");
+  assert.deepEqual(menu.productos[0], { nombre: "Pixel Monster", descripcion: "Azul monstruo", precio: 8000, disponible: true, foto: "/img/sabores/chico/monster.webp" });
+  assert.deepEqual(menu.productos[1], { nombre: "Pixel Inventado", descripcion: "", precio: 7000, disponible: false, foto: null }, "sin foto real y agotado");
+  assert.equal(guardarMenu([], almacen), null, "un catálogo vacío no pisa el menú guardado");
+});
+
+test("Menú sin conexión: la página lo dibuja sin HTML y el service worker guarda las fotos chicas", () => {
+  const offline = leer("public/js/offline.js");
+  assert.match(offline, /pixel_galletas_menu_guardado/);
+  assert.doesNotMatch(offline, /innerHTML|insertAdjacentHTML/, "lo guardado nunca se interpreta como HTML");
+  assert.match(offline, /startsWith\("\/img\/sabores\/"\)/, "solo fotos del propio sitio");
+  assert.match(leer("public/offline.html"), /id="menu-guardado"[^>]*hidden/);
+  assert.match(leer("public/sw.js"), /startsWith\("\/img\/sabores\/chico\/"\)/);
 });

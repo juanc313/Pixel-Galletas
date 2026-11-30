@@ -1009,5 +1009,8 @@
   "Idioma: español. Elegir idioma": "Language: English. Choose language",
   "visita vio": "visit saw",
   "visitas vieron": "visits saw",
-  "Idioma: {0} {1} el sitio en inglés · {2} lo cambiaron a inglés · {3} volvieron a español": "Language: {0} {1} the site in English · {2} switched to English · {3} went back to Spanish"
+  "Idioma: {0} {1} el sitio en inglés · {2} lo cambiaron a inglés · {3} volvieron a español": "Language: {0} {1} the site in English · {2} switched to English · {3} went back to Spanish",
+  "Menú guardado": "Saved menu",
+  "Sabores y precios de tu última visita. Para pedir necesitas conexión.": "Flavors and prices from your last visit. You need a connection to order.",
+  "Sabores y precios de tu última visita ({0}). Para pedir necesitas conexión.": "Flavors and prices from your last visit ({0}). You need a connection to order."
 }

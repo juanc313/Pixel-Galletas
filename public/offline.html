@@ -19,9 +19,16 @@
       <img class="pixelito-aviso" src="/img/pixelito-duerme.webp" alt="Pixelito dormido mientras vuelve la conexión" width="383" height="400">
       <p class="etiqueta">Sin conexión</p>
       <h1 id="titulo-offline">No hay conexión a internet</h1>
-      <p>Para ver el catálogo y hacer tu pedido necesitas estar conectado.</p>
+      <p id="offline-sin-menu">Para ver el catálogo y hacer tu pedido necesitas estar conectado.</p>
       <p>Tu carrito sigue guardado en este dispositivo: cuando vuelva la conexión lo encuentras tal como lo dejaste.</p>
       <p><button type="button" class="boton-grande" id="offline-reintentar">Reintentar</button></p>
+    </section>
+    <!-- Menú guardado: lo llena offline.js con la copia del último catálogo que
+         se vio con internet. Si nunca se vio, queda oculto. -->
+    <section class="tarjeta menu-guardado" id="menu-guardado" aria-labelledby="titulo-menu-guardado" hidden>
+      <h2 id="titulo-menu-guardado">Menú guardado</h2>
+      <p class="menu-guardado-nota" id="menu-guardado-nota"></p>
+      <ul class="menu-guardado-lista" id="menu-guardado-lista"></ul>
     </section>
   </main>
   <script src="/js/offline.js" defer></script>

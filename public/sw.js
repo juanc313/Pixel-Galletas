@@ -2,8 +2,8 @@
 // sin conexión muestre una página clara en vez de una a medias.
 // No cachea la API ni las peticiones que no sean GET del propio sitio,
 // para que los pedidos y los datos de sesión nunca se sirvan desde caché.
-const CACHE_BASE = "pixel-galletas-v6";
-const CACHE_EXTRA = "pixel-galletas-extra-v6";
+const CACHE_BASE = "pixel-galletas-v7";
+const CACHE_EXTRA = "pixel-galletas-extra-v7";
 const MAX_EXTRA = 60; // la caché de recursos sueltos no crece sin límite
 const OFFLINE = "/offline.html";
 // Todo lo que necesita la página sin conexión para verse completa.
@@ -59,7 +59,10 @@ function sePuedeGuardar(respuesta) {
 
 async function guardar(url, copia) {
   try {
-    const nombre = BASICOS.includes(url.pathname) ? CACHE_BASE : CACHE_EXTRA;
+    // Las fotos chicas de los sabores van con lo básico: las usa el menú sin
+    // conexión y no deben salir por el límite de la caché de sueltos.
+    const esencial = BASICOS.includes(url.pathname) || url.pathname.startsWith("/img/sabores/chico/");
+    const nombre = esencial ? CACHE_BASE : CACHE_EXTRA;
     const cache = await caches.open(nombre);
     await cache.put(claveDe(url), copia);
     if (nombre !== CACHE_EXTRA) return;

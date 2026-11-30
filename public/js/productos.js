@@ -27,6 +27,38 @@ export class Producto {
   }
 }
 
+// Menú sin conexión: cada vez que el catálogo carga con internet se guarda una
+// copia liviana (nombre, descripción, precio, si hay y la foto chica). La
+// página sin conexión (offline.js) la muestra cuando no hay señal, con la
+// fecha, para que el cliente siga viendo sabores y precios. Pedir sí necesita
+// conexión. Sin localStorage no pasa nada: solo no hay menú guardado.
+export const CLAVE_MENU_GUARDADO = "pixel_galletas_menu_guardado";
+export function guardarMenu(productos, almacen = globalThis.localStorage, ahora = new Date()) {
+  if (!almacen || !Array.isArray(productos) || !productos.length) return null;
+  const menu = {
+    guardado: ahora.toISOString(),
+    productos: productos.map((p) => {
+      const id = idSabor(p.nombre);
+      return {
+        nombre: p.nombre,
+        descripcion: p.descripcion || "",
+        precio: p.precio,
+        disponible: p.disponible,
+        foto: FOTOS.has(id) ? `/img/sabores/chico/${id}.webp` : null,
+      };
+    }),
+  };
+  try { almacen.setItem(CLAVE_MENU_GUARDADO, JSON.stringify(menu)); } catch { return null; }
+  return menu;
+}
+
+// Las fotos chicas se piden una vez en segundo plano: el service worker las
+// guarda y así se ven también sin conexión (el catálogo a veces usa la grande).
+function guardarFotosDelMenu(menu) {
+  if (!menu || !globalThis.navigator?.serviceWorker?.controller) return;
+  for (const p of menu.productos) if (p.foto) fetch(p.foto, { priority: "low" }).catch(() => {});
+}
+
 // Servicio: el CRUD de productos contra la API.
 export class ProductoServicio {
   constructor(api) { this.api = api; }
@@ -176,6 +208,7 @@ class ProductosVista {
       this.pintar();
       // El carrito guardado se pone al día con esto (ver pedidos.js).
       window.__catalogoPixel = this.productos;
+      guardarFotosDelMenu(guardarMenu(this.productos));
       window.dispatchEvent(new CustomEvent("catalogo-cargado", { detail: this.productos }));
     } catch (error) {
       const lista = this.$("lista-productos");
