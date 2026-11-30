@@ -418,7 +418,15 @@ html.traduciendo body { visibility: hidden; }
 .ajuste-etiqueta small { font-family: var(--texto); font-size: .75rem; letter-spacing: normal; color: var(--crema); }
 @media (hover: hover) { .ajuste-flotante:hover .ajuste-etiqueta { opacity: 1; } }
 .ajuste-flotante:has(> button:focus-visible) .ajuste-etiqueta { opacity: 1; }
-.tema-selector:has(.tema-panel:not([hidden])) .ajuste-etiqueta { opacity: 0; }
+.tema-selector:has(.tema-panel:not([hidden])) .ajuste-etiqueta,
+.idioma-selector:has(.tema-panel:not([hidden])) .ajuste-etiqueta { opacity: 0; }
+/* Idioma: el globo (dibujo de líneas, toma el color del botón) y la lista con
+   la bandera de cada idioma. Usa el mismo botón y panel que el tema. */
+.idioma-boton { display: grid; place-items: center; }
+.icono-globo { display: block; width: 1.5rem; height: 1.5rem; }
+.idioma-panel { min-width: 9.5rem; }
+.idioma-op { display: flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.bandera { flex: none; width: 1.5rem; height: auto; image-rendering: pixelated; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 /* Se apartan cuando estorban: mientras la tarjeta de «Tu pedido» pasa por
    debajo (igual que WhatsApp y Pixelito; la clase la pone efectos.js),
    mientras Pixelito habla o tiene el chat abierto (su burbuja sale justo

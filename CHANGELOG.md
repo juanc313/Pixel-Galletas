@@ -6,6 +6,23 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.16 · Pasaporte gamer
+*30 de noviembre de 2026*
+
+- **Botón de idiomas en la torre flotante:** un globo dibujado con líneas,
+  encima de Tema, Música, Pixelito y WhatsApp. Al tocarlo se abre la lista de
+  idiomas del sitio, cada uno con su bandera: 🇨🇴 Español (Colombia, porque
+  las galletas se hornean en Cúcuta) y 🇺🇸 English (Estados Unidos).
+- **Siempre a la mano:** en el celular el botón ES · EN quedaba dentro del
+  menú ☰; el globo se ve en todo momento y en todas las páginas.
+- **Cada idioma escrito en su propio idioma** («Español», «English»), para
+  que nadie se pierda aunque no entienda el idioma en el que está el sitio.
+- La lista se cierra al elegir, al tocar fuera, con Escape o al bajar por la
+  página, y marca en verde el idioma actual. El botón ES · EN de la barra
+  sigue funcionando igual.
+- **Listas de Tema e Idioma en el tema claro:** ya se distingue la opción
+  elegida (antes todas se veían naranjas).
+
 ## 1.15.3 · Parche «Detalles de la casa»
 *30 de noviembre de 2026*
 

@@ -371,6 +371,31 @@
       b.setAttribute("aria-label", idioma === "en" ? "Language: English. Switch to Spanish" : "Idioma: español. Cambiar a inglés");
       b.setAttribute("title", idioma === "en" ? "Cambiar a español" : "Switch to English");
     }
+    // Botón del globo (torre flotante) y su lista: marca el idioma actual.
+    var globo = document.getElementById("idioma-boton");
+    if (globo) {
+      globo.setAttribute("aria-label", idioma === "en" ? "Language: English. Choose language" : "Idioma: español. Elegir idioma");
+      globo.setAttribute("title", idioma === "en" ? "Choose language" : "Elegir idioma");
+    }
+    var opciones = document.querySelectorAll("[data-idioma-opcion]");
+    for (var j = 0; j < opciones.length; j++) {
+      opciones[j].setAttribute("aria-pressed", String(opciones[j].getAttribute("data-idioma-opcion") === idioma));
+    }
+  }
+
+  // Lista de idiomas del globo: se abre y se cierra como la del tema.
+  function abrirListaIdiomas(abrir, devolverFoco) {
+    var panel = document.getElementById("idioma-panel");
+    var globo = document.getElementById("idioma-boton");
+    if (!panel || !globo) return;
+    panel.hidden = !abrir;
+    globo.setAttribute("aria-expanded", String(abrir));
+    if (abrir) {
+      var actual = panel.querySelector('[aria-pressed="true"]');
+      if (actual) actual.focus();
+    } else if (devolverFoco) {
+      globo.focus();
+    }
   }
 
   // Para lo que no está en la página (el mensaje del teléfono mal escrito,
@@ -461,9 +486,33 @@
   // El botón vive en la barra, que sobrevive a la navegación sin recargar:
   // se escucha delegado en document para no sumar un clic por página.
   document.addEventListener("click", function (e) {
-    var boton = e.target.closest && e.target.closest("[data-idioma-boton]");
-    if (boton) cambiar(idioma === "en" ? "es" : "en");
+    if (!e.target.closest) return;
+    var boton = e.target.closest("[data-idioma-boton]");
+    if (boton) { cambiar(idioma === "en" ? "es" : "en"); return; }
+    // Globo: abre o cierra la lista. Una opción: cambia y cierra.
+    if (e.target.closest("#idioma-boton")) {
+      var panel = document.getElementById("idioma-panel");
+      abrirListaIdiomas(!!(panel && panel.hidden));
+      return;
+    }
+    var opcion = e.target.closest("[data-idioma-opcion]");
+    if (opcion) {
+      cambiar(opcion.getAttribute("data-idioma-opcion"));
+      abrirListaIdiomas(false, true);
+      return;
+    }
+    // Clic fuera de la lista: se cierra.
+    if (!e.target.closest("#idioma-panel")) abrirListaIdiomas(false);
   });
+  document.addEventListener("keydown", function (e) {
+    var panel = document.getElementById("idioma-panel");
+    if (e.key === "Escape" && panel && !panel.hidden) abrirListaIdiomas(false, true);
+  });
+  // Al bajar por la página, la lista abierta no se queda flotando encima.
+  window.addEventListener("scroll", function () {
+    var panel = document.getElementById("idioma-panel");
+    if (panel && !panel.hidden) abrirListaIdiomas(false);
+  }, { passive: true });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar);
   else aplicar();

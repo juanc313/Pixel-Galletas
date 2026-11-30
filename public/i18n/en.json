@@ -1003,5 +1003,8 @@
   "Escribe al menos {0} caracteres.": "Enter at least {0} characters.",
   "Escribe un número entre {0} y {1}.": "Enter a number between {0} and {1}.",
   "descripcion debe ser texto": "description must be text",
-  "Ya existe un sabor con ese nombre": "A flavor with that name already exists"
+  "Ya existe un sabor con ese nombre": "A flavor with that name already exists",
+  "Idioma": "Language",
+  "Elegir idioma": "Choose language",
+  "Idioma: español. Elegir idioma": "Language: English. Choose language"
 }

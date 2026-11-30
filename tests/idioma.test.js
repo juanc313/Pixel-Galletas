@@ -358,3 +358,20 @@ test("Idioma: con el diccionario real, Pixelito, el juego y el servidor salen en
     /^There are three bars: 🍬 Sweet, 🍫 Chocolate, 🌈 Mix\. .* The closer to 5, the stronger\.$/);
   assert.equal(t.buscar("$ 7.000"), "$7,000 COP", "el precio del selector del combo, en su propio trozo de texto");
 });
+
+// ---------- 1.16: globo de idiomas en la torre flotante ----------
+test("Idioma: cada página trae el globo con la lista de idiomas y sus banderas", () => {
+  for (const pagina of PAGINAS) {
+    const html = leer(`public/${pagina}`);
+    assert.match(html, /id="idioma-boton"[^>]*aria-controls="idioma-panel"/, `${pagina}: botón del globo`);
+    assert.match(html, /<div class="tema-panel idioma-panel" id="idioma-panel" hidden>/, `${pagina}: lista cerrada al cargar`);
+    assert.match(html, /data-idioma-opcion="es" lang="es" translate="no"[^>]*><img class="bandera" src="\/img\/banderas\/co\.svg" alt=""[^>]*>Español</, `${pagina}: español con Colombia`);
+    assert.match(html, /data-idioma-opcion="en" lang="en" translate="no"[^>]*><img class="bandera" src="\/img\/banderas\/us\.svg" alt=""[^>]*>English</, `${pagina}: inglés con Estados Unidos`);
+    // El globo va primero en la torre, antes del tema.
+    assert.ok(html.indexOf('id="idioma-boton"') < html.indexOf('id="tema-boton"'), `${pagina}: orden de la torre`);
+  }
+  for (const bandera of ["co", "us"]) assert.ok(fs.existsSync(path.join(raiz, "public", "img", "banderas", `${bandera}.svg`)));
+  const motor = leer("public/js/idioma.js");
+  assert.match(motor, /closest\("\[data-idioma-opcion\]"\)/, "elegir una opción cambia el idioma");
+  assert.match(motor, /e\.key === "Escape"/, "Escape cierra la lista");
+});
