@@ -409,6 +409,9 @@
         .catch(function () {});
     } catch (e) { /* sin red o navegador antiguo */ }
   }
+  // pwa.js también mide (instalaciones y aperturas de la app) con esta misma
+  // función: idioma.js carga antes que él en todas las páginas.
+  window.PixelMedicion = { registrar: medir };
   function medirVisitaEnIngles() {
     // Sin conexión (página offline) no se marca: se contará cuando vuelva la red.
     if (idioma !== "en" || navigator.onLine === false) return;

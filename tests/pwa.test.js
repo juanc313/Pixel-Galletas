@@ -229,3 +229,15 @@ test("Menú sin conexión: la página lo dibuja sin HTML y el service worker gua
   assert.match(leer("public/offline.html"), /id="menu-guardado"[^>]*hidden/);
   assert.match(leer("public/sw.js"), /startsWith\("\/img\/sabores\/chico\/"\)/);
 });
+
+test("App instalable: mide la instalación y las visitas desde la app con la medición propia", () => {
+  const pwa = leer("public/js/pwa.js");
+  assert.match(pwa, /addEventListener\("appinstalled"[\s\S]*?medir\("app_instalada"\)/);
+  assert.match(pwa, /if \(yaInstalada\(\)\)[\s\S]*?pixel_galletas_app_abierta[\s\S]*?medir\("app_abierta"\)/, "una vez por visita");
+  assert.match(leer("public/js/idioma.js"), /window\.PixelMedicion = \{ registrar: medir \}/);
+  // idioma.js (que define la medición) carga antes que pwa.js en cada página.
+  for (const pagina of ["index.html", "privacidad.html", "terminos.html", "404.html"]) {
+    const html = leer(`public/${pagina}`);
+    assert.ok(html.indexOf('src="/js/idioma.js"') < html.indexOf('src="/js/pwa.js"'), pagina);
+  }
+});

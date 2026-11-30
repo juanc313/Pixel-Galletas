@@ -503,3 +503,14 @@ test("Medición: cuenta las visitas que ven el sitio en inglés y los cambios de
   assert.equal(datos.idiomas.visitas_que_volvieron_a_espanol - antes.visitas_que_volvieron_a_espanol, 1);
   assert.equal((await llamar("POST", "/api/eventos", { evento: "idioma_klingon" })).estado, 400, "solo los eventos de la lista");
 });
+
+// ---------- 1.17.2: medición de la app instalable ----------
+test("Medición: cuenta instalaciones de la app y visitas que llegan desde ella", async () => {
+  const antes = (await llamar("GET", "/api/eventos/resumen", null, tokAdmin)).datos.app;
+  for (const [evento, visita] of [["app_instalada", "appA1b2c3d4e5"], ["app_abierta", "appA1b2c3d4e5"], ["app_abierta", "appF6a7b8c9d0"], ["app_abierta", "appF6a7b8c9d0"]]) {
+    assert.equal((await llamar("POST", "/api/eventos", { evento, visita })).estado, 201, evento);
+  }
+  const { datos } = await llamar("GET", "/api/eventos/resumen", null, tokAdmin);
+  assert.equal(datos.app.instalaciones - antes.instalaciones, 1);
+  assert.equal(datos.app.visitas_desde_la_app - antes.visitas_desde_la_app, 2, "la misma visita cuenta una vez");
+});

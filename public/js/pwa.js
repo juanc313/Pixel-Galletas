@@ -153,10 +153,25 @@ if ("serviceWorker" in navigator) {
       mostrar("Lleva Pixel Galletas en tu pantalla de inicio.", true);
     }, ESPERA_MS);
   });
+  // Medición propia (sin cookies, ver idioma.js): cuántos instalan la app y
+  // cuántas visitas llegan desde la app ya instalada. iPhone no avisa cuando se
+  // instala, pero sus aperturas desde la pantalla de inicio sí se cuentan.
+  function medir(evento) {
+    if (window.PixelMedicion) window.PixelMedicion.registrar(evento);
+  }
   window.addEventListener("appinstalled", function () {
     recordar();
     quitar();
+    medir("app_instalada");
   });
+  if (yaInstalada()) {
+    try {
+      if (sessionStorage.getItem("pixel_galletas_app_abierta") !== "1") {
+        sessionStorage.setItem("pixel_galletas_app_abierta", "1");
+        medir("app_abierta");
+      }
+    } catch (e) { /* sin sessionStorage no se cuenta (contaría cada página) */ }
+  }
   if (enSafariIOS()) {
     setTimeout(function () {
       mostrar("Instala la app: Compartir > Añadir a pantalla de inicio.", false);

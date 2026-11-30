@@ -6,6 +6,19 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.17.2 · Parche «Contador de jugadores»
+*30 de noviembre de 2026*
+
+- **¿Cuántos instalan la app?** La medición propia ahora cuenta cada vez que
+  alguien instala Pixel Galletas en su pantalla de inicio, y cuántas visitas
+  llegan abriendo la app ya instalada (una vez por visita).
+- **En el panel:** una línea nueva, «App: … instalaciones · … visitas
+  llegaron desde la app instalada», debajo de la de idiomas.
+- En iPhone el sistema no avisa cuando alguien instala la app, así que ahí
+  solo se ven las visitas desde la app.
+- Igual que el resto: sin cookies, sin terceros y sin datos de personas. La
+  política de privacidad lo menciona entre los datos anónimos.
+
 ## 1.17.1 · Parche «Portero con memoria»
 *30 de noviembre de 2026*
 

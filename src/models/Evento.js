@@ -17,6 +17,9 @@ const EVENTOS = {
   idioma_ingles: "Cambió el sitio a inglés",
   idioma_espanol: "Volvió el sitio a español",
   visita_ingles: "Una visita vio el sitio en inglés (una vez por visita)",
+  // App instalable (los manda pwa.js).
+  app_instalada: "Instaló la app en su pantalla de inicio",
+  app_abierta: "Una visita llegó desde la app instalada (una vez por visita)",
 };
 
 class Evento {
@@ -102,6 +105,10 @@ class Evento {
         visitas_en_ingles: visitas.visita_ingles?.size ?? 0,
         visitas_que_cambiaron_a_ingles: visitas.idioma_ingles?.size ?? 0,
         visitas_que_volvieron_a_espanol: visitas.idioma_espanol?.size ?? 0,
+      },
+      app: {
+        instalaciones: porEvento.app_instalada,
+        visitas_desde_la_app: visitas.app_abierta?.size ?? 0,
       },
       sabores: [...sabores.values()]
         .map((s) => ({ ...s, nombre: nombres.get(s.producto_id) || "Sabor retirado del catálogo" }))

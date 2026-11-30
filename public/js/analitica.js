@@ -102,6 +102,14 @@ export class ResumenVista {
         ? `Idioma: ${idiomas.visitas_en_ingles} ${idiomas.visitas_en_ingles === 1 ? "visita vio" : "visitas vieron"} el sitio en inglés · ${idiomas.visitas_que_cambiaron_a_ingles} lo cambiaron a inglés · ${idiomas.visitas_que_volvieron_a_espanol} volvieron a español`
         : "";
     }
+    // App instalable: cuántos la instalan y cuántas visitas llegan desde ella.
+    const app = resumen.app;
+    const lineaApp = this.$("resumen-app");
+    if (lineaApp) {
+      lineaApp.textContent = app
+        ? `App: ${app.instalaciones} ${app.instalaciones === 1 ? "instalación" : "instalaciones"} · ${app.visitas_desde_la_app} ${app.visitas_desde_la_app === 1 ? "visita llegó" : "visitas llegaron"} desde la app instalada`
+        : "";
+    }
 
     const lista = this.$("lista-analitica");
     lista.replaceChildren();
