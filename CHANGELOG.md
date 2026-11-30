@@ -6,6 +6,21 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.18 · Lo de siempre
+*30 de noviembre de 2026*
+
+- **Atajo «Repetir mi último pedido»:** al mantener presionado el ícono de la
+  app instalada aparece un cuarto atajo que lleva al pedido y vuelve a poner
+  en el carrito las galletas de la última vez, con los precios de hoy. Si el
+  carrito ya tiene galletas no lo toca, y si todavía no hay un pedido
+  anterior lo explica.
+- **La app gira:** la app instalada ya no está bloqueada en vertical, así
+  que en una tablet o un computador se puede usar en horizontal.
+- **Bienvenida en iPhone y iPad:** al abrir la app aparece el fondo índigo
+  con el logo, en vez del destello blanco. Hay una imagen para cada tamaño
+  de iPhone y iPad recientes (scripts/pantallas-inicio.py las vuelve a
+  generar si hace falta).
+
 ## 1.17.2 · Parche «Contador de jugadores»
 *30 de noviembre de 2026*
 

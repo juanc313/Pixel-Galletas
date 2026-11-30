@@ -155,7 +155,8 @@ test("Manifest: icono maskable propio y atajos que existen", () => {
   const maskable = manifest.icons.find((i) => i.purpose === "maskable");
   assert.equal(maskable.src, "/img/icon-maskable-512.png");
   const nombres = manifest.shortcuts.map((a) => a.name);
-  assert.deepEqual(nombres, ["Galletas", "Combos", "Estado de mi pedido"]);
+  assert.deepEqual(nombres, ["Galletas", "Combos", "Estado de mi pedido", "Repetir mi último pedido"]);
+  assert.equal(manifest.orientation, "any", "la app instalada puede girar (tablet y computador)");
   const portada = leer("public/index.html");
   for (const atajo of manifest.shortcuts) {
     const [ruta, ancla] = atajo.url.split("#");
@@ -239,5 +240,34 @@ test("App instalable: mide la instalación y las visitas desde la app con la med
   for (const pagina of ["index.html", "privacidad.html", "terminos.html", "404.html"]) {
     const html = leer(`public/${pagina}`);
     assert.ok(html.indexOf('src="/js/idioma.js"') < html.indexOf('src="/js/pwa.js"'), pagina);
+  }
+});
+
+// ---------- 1.18: pulido de la app ----------
+test("App: el atajo «Repetir mi último pedido» existe en los dos manifests y la portada lo atiende", () => {
+  for (const archivo of ["public/manifest.json", "public/manifest-en.json"]) {
+    const m = JSON.parse(leer(archivo));
+    assert.ok(m.shortcuts.some((a) => a.url === "/?directo=1&repetir=1#pedido"), archivo);
+    assert.equal(m.orientation, "any", archivo);
+  }
+  const pedidos = leer("public/js/pedidos.js");
+  assert.match(pedidos, /get\("repetir"\) === "1"/);
+  assert.match(pedidos, /searchParams\.delete\("repetir"\)/, "se quita de la dirección: recargar no vuelve a llenar el carrito");
+  assert.match(pedidos, /repetirDesdeAtajo\(\) \{\s*if \(this\.carrito\.items\.length > 0\)/, "nunca pisa un carrito con galletas");
+});
+
+test("App: pantallas de bienvenida de iPhone y iPad con el tamaño exacto de cada pantalla", () => {
+  const html = leer("public/index.html");
+  const enlaces = [...html.matchAll(/<link rel="apple-touch-startup-image" href="([^"]+)" media="\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\) and \(orientation: portrait\)">/g)];
+  assert.equal(enlaces.length, 16);
+  for (const [, href, ancho, alto, densidad] of enlaces) {
+    const png = fs.readFileSync(path.join(raiz, "public", href));
+    // Cabecera PNG: ancho y alto en los bytes 16-23.
+    assert.equal(png.readUInt32BE(16), Number(ancho) * Number(densidad), `${href} ancho`);
+    assert.equal(png.readUInt32BE(20), Number(alto) * Number(densidad), `${href} alto`);
+    assert.ok(png.length < 150 * 1024, `${href} pesa demasiado`);
+  }
+  for (const pagina of ["privacidad.html", "terminos.html", "seguimiento-pedido.html", "combo-personalizado.html"]) {
+    assert.equal((leer(`public/${pagina}`).match(/apple-touch-startup-image/g) || []).length, 16, pagina);
   }
 });

@@ -883,6 +883,16 @@ class PedidoVista {
     return undefined;
   }
 
+  // Atajo de la app instalada «Repetir mi último pedido» (manifest:
+  // /?directo=1&repetir=1#pedido). Nunca pisa un carrito que ya tiene galletas.
+  repetirDesdeAtajo() {
+    if (this.carrito.items.length > 0) return this.mensaje("Ya tienes galletas en el carrito: revisa tu pedido.", false);
+    if (!Carrito.leerUltimo().length) {
+      return this.mensaje("Todavía no tienes un pedido anterior en este teléfono. Elige tus galletas en el menú.", false);
+    }
+    return this.repetir();
+  }
+
   // Barra de poder: se oculta sin galletas y con combo (precio fijo, sin
   // descuento por volumen; el aviso de arriba ya lo explica).
   #nivelPintado = null;
@@ -1597,10 +1607,22 @@ if (typeof document !== "undefined") {
   // pasan por el catálogo, y un ajuste hecho antes de que la cuenta responda
   // quedaría como cambio del cliente y pisaría lo que ella tiene guardado.
   let catalogo = null;
+  // El atajo «Repetir mi último pedido» se atiende una sola vez, cuando ya hay
+  // catálogo y el carrito está unido con la cuenta. Luego se quita de la
+  // dirección, para que recargar no vuelva a llenar el carrito.
+  let atajoRepetir = Boolean(vista) && new URLSearchParams(location.search).get("repetir") === "1";
+  const atenderAtajo = () => {
+    if (!atajoRepetir || !vista || !catalogo) return;
+    atajoRepetir = false;
+    const url = new URL(location.href);
+    url.searchParams.delete("repetir");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    vista.repetirDesdeAtajo();
+  };
   const ponerAlDia = (lista) => {
     if (lista) catalogo = lista;
     if (vista && catalogo) { vista.catalogo = catalogo; vista.pintarRepetir(); }
-    return unida.then(() => avisar(carrito.reconciliar(catalogo)));
+    return unida.then(() => { avisar(carrito.reconciliar(catalogo)); atenderAtajo(); });
   };
   escucharGlobal("carrito:unir-sesion", "sesion-cambio", () => {
     unida = carrito.unirConCuenta().catch(() => {});

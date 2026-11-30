@@ -1017,5 +1017,7 @@
   "instalaciones": "installs",
   "visita llegó": "visit came",
   "visitas llegaron": "visits came",
-  "App: {0} {1} · {2} {3} desde la app instalada": "App: {0} {1} · {2} {3} from the installed app"
+  "App: {0} {1} · {2} {3} desde la app instalada": "App: {0} {1} · {2} {3} from the installed app",
+  "Ya tienes galletas en el carrito: revisa tu pedido.": "You already have cookies in your cart: check your order.",
+  "Todavía no tienes un pedido anterior en este teléfono. Elige tus galletas en el menú.": "You don’t have a previous order on this phone yet. Pick your cookies from the menu."
 }
