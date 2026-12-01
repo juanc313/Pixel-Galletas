@@ -1,6 +1,6 @@
 {
   "name": "pixel-galletas-api",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "description": "Aplicación web de Pixel Galletas: API REST (Node.js + Express + MySQL) y frontend en HTML, CSS y JavaScript.",
   "main": "server.js",
   "scripts": {
@@ -31,6 +31,7 @@
     "mysql2": "^3.24.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1"
   }
 }

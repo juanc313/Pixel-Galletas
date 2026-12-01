@@ -452,3 +452,9 @@
   color: #0B7A6A;
   box-shadow: inset 0 0 0 3px #0B7A6A;
 }
+
+/* --- Contraste (revisión automática con axe-core) ---
+   El marcador de la memoria usaba el dorado de la moneda (3,3:1 sobre blanco)
+   y el pie de privacidad se aclaraba con opacity: el enlace quedaba en 4,3:1. */
+:root[data-tema="claro"] .memoria-marcador { color: #8A6400; }
+:root[data-tema="claro"] .pie-privacidad { opacity: 1; }

@@ -368,7 +368,9 @@
     for (var i = 0; i < botones.length; i++) {
       var b = botones[i];
       b.setAttribute("data-actual", idioma);
-      b.setAttribute("aria-label", idioma === "en" ? "Language: English. Switch to Spanish" : "Idioma: español. Cambiar a inglés");
+      // El nombre empieza con lo que se ve («ES EN»): quien usa el control por voz
+      // dice «clic en ES EN» y el botón tiene que responder (WCAG 2.5.3).
+      b.setAttribute("aria-label", idioma === "en" ? "ES EN: language English, switch to Spanish" : "ES EN: idioma español, cambiar a inglés");
       b.setAttribute("title", idioma === "en" ? "Cambiar a español" : "Switch to English");
     }
     // Botón del globo (torre flotante) y su lista: marca el idioma actual.

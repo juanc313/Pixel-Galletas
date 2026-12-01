@@ -6,6 +6,20 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.18.2 · Parche «Para todos los jugadores»
+*1 de diciembre de 2026*
+
+- **Accesibilidad vigilada en cada push:** las pruebas en navegador ahora
+  revisan con axe-core las 9 páginas, en el tema oscuro y en el claro, contra
+  las reglas WCAG 2.1 nivel A y AA (contraste, textos alternativos, etiquetas
+  de formularios, nombres de los botones…).
+- **Lo que encontró, ya arreglado:**
+  - el botón **ES · EN** de la barra tenía un nombre para lectores de pantalla
+    que no incluía lo que se ve («ES EN»), así que quien usa el control por
+    voz no podía activarlo diciendo su texto;
+  - en el tema claro, el marcador de la **Memoria 8 bits** (dorado sobre
+    blanco) y el enlace de privacidad del pie no llegaban al contraste mínimo.
+
 ## 1.18.1 · Parche «Probador de mandos»
 *30 de noviembre de 2026*
 

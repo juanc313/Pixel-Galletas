@@ -62,6 +62,9 @@ const VOCABULARIO = {
   // Servidor: «De Pixel Monster solo quedan 2 unidades».
   unidad: "unit",
   unidades: "units",
+  // Panel: «App: 3 instalaciones · …» (palabra suelta dentro de la plantilla).
+  instalación: "install",
+  instalaciones: "installs",
 };
 
 const CONTEXTO ="Sitio web de Pixel Galletas, una tienda pequeña de galletas tipo Nueva York con temática de " +

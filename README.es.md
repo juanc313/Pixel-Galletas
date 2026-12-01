@@ -103,7 +103,8 @@ MySQL. Las pruebas manuales sobre MySQL real están en `docs/PLAN_DE_PRUEBAS.md`
 
 `npm run test:e2e` abre el sitio en un **navegador real** (Playwright, con Chromium) en tamaño escritorio y
 celular, y recorre lo que hace un cliente: catálogo, carrito, pedido y su consulta, idiomas, tema, menú del celular
-y el menú sin conexión. Corre contra el servidor de pruebas (`scripts/servidor-pruebas-api.js`: base falsa en
+y el menú sin conexión. Además revisa la **accesibilidad** de las 9 páginas en los dos temas con axe-core
+(reglas WCAG 2.1 nivel A y AA: contraste, textos alternativos, etiquetas, nombres de botones…). Corre contra el servidor de pruebas (`scripts/servidor-pruebas-api.js`: base falsa en
 memoria, sin `.env` ni Telegram). La primera vez en un computador nuevo hay que instalar el navegador con
 `npx playwright install chromium`.
 
