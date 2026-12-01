@@ -100,9 +100,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var actual = document.documentElement.dataset.tema === "claro" ? "claro" : "oscuro";
     opciones.forEach(function (op) { op.setAttribute("aria-pressed", String(op.dataset.tema === actual)); });
   }
+  var yAlAbrir = 0;
   function abrir(valor) {
     panel.hidden = !valor;
     boton.setAttribute("aria-expanded", String(valor));
+    yAlAbrir = window.scrollY;
   }
   boton.addEventListener("click", function (e) {
     e.stopPropagation();
@@ -123,7 +125,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
   // Al bajar por la página, el menú abierto no debe quedarse flotando encima.
-  window.addEventListener("scroll", function () { if (!panel.hidden) abrir(false); }, { passive: true });
+  // Solo si de verdad se desplazó (más de 60 px): el resto de un desplazamiento
+  // que venía en camino no debe cerrarlo apenas se abre.
+  window.addEventListener("scroll", function () {
+    if (!panel.hidden && Math.abs(window.scrollY - yAlAbrir) > 60) abrir(false);
+  }, { passive: true });
   document.addEventListener("click", function (e) {
     if (!panel.hidden && !e.target.closest(".tema-selector")) abrir(false);
   });

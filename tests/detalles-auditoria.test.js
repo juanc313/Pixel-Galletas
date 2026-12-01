@@ -49,7 +49,9 @@ test("Menú de tema: se cierra al elegir y al bajar por la página", () => {
   const inicio = js.indexOf('op.addEventListener("click"');
   const clic = js.slice(inicio, js.indexOf('document.addEventListener("click"', inicio));
   assert.match(clic, /abrir\(false\);/, "al elegir un tema, el menú debe cerrarse");
-  assert.match(js, /addEventListener\("scroll", function \(\) \{ if \(!panel\.hidden\) abrir\(false\); \}/);
+  // 1.18.1: se cierra al bajar de verdad (más de 60 px), no por el resto de un
+  // desplazamiento que venía en camino cuando se abrió.
+  assert.match(js, /addEventListener\("scroll", function \(\) \{\s*if \(!panel\.hidden && Math\.abs\(window\.scrollY - yAlAbrir\) > 60\) abrir\(false\);/);
 });
 
 test("Botón flotante de WhatsApp: la lista de la portada le deja espacio en el celular", () => {

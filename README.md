@@ -49,10 +49,15 @@ npm start                 # http://localhost:3000
 npm test
 ```
 
-Runs 227 automated tests with an in-memory fake database, so **no MySQL is needed**.
+Runs 277 automated tests with an in-memory fake database, so **no MySQL is needed**.
 They cover the API, authentication, orders and cart, stock, security (roles, tokens, SQL injection,
 price tampering), rate limits, the Telegram bot and the frontend logic.
 The same tests run on every push in GitHub Actions (`.github/workflows/ci.yml`).
+
+`npm run test:e2e` opens the site in a **real browser** (Playwright with Chromium), at desktop and phone sizes,
+and walks through what a customer does: catalog, cart, placing and tracking an order, languages, theme, the phone
+menu and the offline menu. It runs against the test server (in-memory fake database, no `.env`, no Telegram) and
+also runs in GitHub Actions. On a new computer, install the browser first with `npx playwright install chromium`.
 
 ## API overview
 

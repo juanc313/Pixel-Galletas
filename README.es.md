@@ -97,9 +97,15 @@ una acción sin permisos responde **403**.
 - **Teléfono:** al pedir y al consultar el estado se exigen de 7 a 15 dígitos; puede llevar `+`, espacios o guiones.
 
 ## Pruebas
-`npm test` ejecuta 227 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
+`npm test` ejecuta 277 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
 inventario del obrador, aviso por Telegram, seguridad, límites de tasa, PWA y textos de la tienda). Usan una base de datos simulada en memoria, por lo que no necesitan
 MySQL. Las pruebas manuales sobre MySQL real están en `docs/PLAN_DE_PRUEBAS.md`.
+
+`npm run test:e2e` abre el sitio en un **navegador real** (Playwright, con Chromium) en tamaño escritorio y
+celular, y recorre lo que hace un cliente: catálogo, carrito, pedido y su consulta, idiomas, tema, menú del celular
+y el menú sin conexión. Corre contra el servidor de pruebas (`scripts/servidor-pruebas-api.js`: base falsa en
+memoria, sin `.env` ni Telegram). La primera vez en un computador nuevo hay que instalar el navegador con
+`npx playwright install chromium`.
 
 Dos pruebas cuidan de que el precio que ve el cliente sea el que se cobra: una compara la escalera de descuentos
 del frontend con la del servidor, y las de inventario comprueban que un pedido rechazado por falta de unidades no
@@ -181,4 +187,4 @@ Nunca borra, modifica ni rellena datos. Se puede ejecutar las veces que se quier
 - Retención: los eventos de la medición de más de 180 días se borran al arrancar y cada 24 horas.
 - Limitaciones: el token se guarda en `localStorage`; en local el servidor funciona por HTTP (Vercel publica por HTTPS); `POST /api/eventos`
   es público (un script puede inflar la medición, aunque no puede tocar precios ni pedidos).
-- Integración continua: `.github/workflows/ci.yml` instala con el lockfile, verifica sintaxis y ejecuta `npm test`.
+- Integración continua: `.github/workflows/ci.yml` instala con el lockfile, verifica sintaxis, ejecuta `npm test` y, en un trabajo aparte, las pruebas en navegador (`npm run test:e2e`).

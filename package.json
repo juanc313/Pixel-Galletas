@@ -1,6 +1,6 @@
 {
   "name": "pixel-galletas-api",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "description": "Aplicación web de Pixel Galletas: API REST (Node.js + Express + MySQL) y frontend en HTML, CSS y JavaScript.",
   "main": "server.js",
   "scripts": {
@@ -13,7 +13,8 @@
     "telegram-webhook": "node scripts/telegram-webhook.js",
     "test": "node --test tests/api.test.js tests/frontend.test.js tests/acceso.test.js tests/pedidos.test.js tests/juego.test.js tests/telegram.test.js tests/telegram-botones.test.js tests/seguridad.test.js tests/seguridad-api.test.js tests/carrito-api.test.js tests/distancia.test.js tests/regresion-pedidos.test.js tests/limites.test.js tests/limites-compartidos.test.js tests/pwa.test.js tests/mensajes.test.js tests/arranque.test.js tests/respaldo.test.js tests/actualizar-base.test.js tests/pixelito.test.js tests/logros.test.js tests/sonidos.test.js tests/version.test.js tests/stats-sabores.test.js tests/sesion-vencida.test.js tests/datos-y-foto-pedido.test.js tests/detalles-auditoria.test.js tests/idioma.test.js",
     "api:pruebas": "node scripts/servidor-pruebas-api.js",
-    "traducir": "node scripts/traducir.js"
+    "traducir": "node scripts/traducir.js",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -28,5 +29,8 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

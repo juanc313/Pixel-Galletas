@@ -26,3 +26,7 @@ respaldos/
 
 # Script de un solo uso para cambiar la contraseña del admin: nunca se sube
 scripts/cambiar-contrasena-admin.js
+
+# Resultados de las pruebas en navegador (Playwright): se generan en cada corrida
+/test-results/
+/playwright-report/

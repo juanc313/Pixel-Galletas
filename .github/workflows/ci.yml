@@ -22,3 +22,26 @@ jobs:
           for f in public/js/*.js; do node --check "$f"; done
       - name: Pruebas
         run: npm test
+
+  # Recorridos de un cliente en un navegador real (Playwright), en escritorio y
+  # celular, contra el servidor de pruebas (base falsa en memoria, sin internet).
+  navegador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas en navegador
+        run: npm run test:e2e
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-playwright
+          path: playwright-report/
+          retention-days: 7

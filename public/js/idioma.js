@@ -429,6 +429,7 @@
     if (!panel || !globo) return;
     panel.hidden = !abrir;
     globo.setAttribute("aria-expanded", String(abrir));
+    yAlAbrir = window.scrollY;
     if (abrir) {
       var actual = panel.querySelector('[aria-pressed="true"]');
       if (actual) actual.focus();
@@ -549,10 +550,14 @@
     var panel = document.getElementById("idioma-panel");
     if (e.key === "Escape" && panel && !panel.hidden) abrirListaIdiomas(false, true);
   });
-  // Al bajar por la página, la lista abierta no se queda flotando encima.
+  // Al bajar por la página, la lista abierta no se queda flotando encima. Solo
+  // si la persona se desplazó de verdad: si la página todavía venía bajando
+  // sola (por ejemplo, justo después de tocar un enlace del menú), la lista se
+  // abría y se cerraba en el mismo instante.
+  var yAlAbrir = 0;
   window.addEventListener("scroll", function () {
     var panel = document.getElementById("idioma-panel");
-    if (panel && !panel.hidden) abrirListaIdiomas(false);
+    if (panel && !panel.hidden && Math.abs(window.scrollY - yAlAbrir) > 60) abrirListaIdiomas(false);
   }, { passive: true });
 
   // Quien llega con el inglés ya elegido (de otra visita) también cuenta.

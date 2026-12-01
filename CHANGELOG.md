@@ -6,6 +6,20 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.18.1 · Parche «Probador de mandos»
+*30 de noviembre de 2026*
+
+- **Pruebas en un navegador real (Playwright):** 14 recorridos que hacen lo
+  mismo que un cliente, en tamaño escritorio y celular: ver el catálogo y
+  agregar galletas, hacer un pedido y consultarlo, un pedido inexistente, el
+  aviso del formulario, cambiar a inglés con el globo, el tema claro, el menú
+  ☰ del celular y el menú sin conexión. Se corren con `npm run test:e2e` y
+  también en GitHub Actions con cada push.
+- **Las listas de Tema e Idioma ya no se cierran solas:** si la página
+  todavía venía bajando (por ejemplo, justo después de tocar un enlace del
+  menú), la lista se abría y se cerraba al instante. Ahora solo se cierra si
+  de verdad se baja por la página. Lo descubrieron las pruebas nuevas.
+
 ## 1.18 · Lo de siempre
 *30 de noviembre de 2026*
 
