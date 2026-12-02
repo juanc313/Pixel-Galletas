@@ -21,7 +21,8 @@ function construirSSL() {
 
 const opciones = {
   host: process.env.DB_HOST || "localhost",
-  port: process.env.DB_PORT || 3306,
+  // Las variables de entorno siempre llegan como texto: el puerto se pasa a número.
+  port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "pixel_galletas_api",
@@ -32,6 +33,16 @@ const opciones = {
 const ssl = construirSSL();
 if (ssl) opciones.ssl = ssl;
 
+// Las filas que devuelve una consulta dependen del SQL de cada una, así que
+// para TypeScript (npm run typecheck) se describen como `any`: no puede
+// adivinar las columnas de cada SELECT. Lo demás del pool sí queda revisado.
+/**
+ * @type {{
+ *   query: (sql: string, valores?: any[]) => Promise<[any, any]>,
+ *   getConnection: () => Promise<any>,
+ *   end: () => Promise<void>,
+ * }}
+ */
 const pool = mysql.createPool(opciones);
 
 module.exports = pool;

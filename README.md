@@ -15,7 +15,7 @@ and manages orders, products and users from an admin panel.
 | Database | MySQL (Aiven in production), parameterized queries with `mysql2` |
 | Frontend | HTML, CSS and JavaScript modules, installable PWA. Web components with **Lit** (bundled once into `public/vendor/lit.js`, so the site has no build step), real-user performance with **web-vitals** |
 | Auth & security | JWT, bcrypt, role checks in the database, `helmet` + strict CSP, rate limiting |
-| Testing & CI | Node.js test runner (290 tests), ESLint, Playwright browser tests with axe-core accessibility checks, Lighthouse CI (performance, accessibility, best practices, SEO), GitHub Actions, Postman collection |
+| Testing & CI | Node.js test runner (290 tests), ESLint, TypeScript type checking of the server (`checkJs`), Playwright browser tests with axe-core accessibility checks, Lighthouse CI (performance, accessibility, best practices, SEO), GitHub Actions, Postman collection |
 | Hosting | Vercel (static site + serverless API) |
 
 ## Features

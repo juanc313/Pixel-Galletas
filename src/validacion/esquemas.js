@@ -91,7 +91,7 @@ const pedidoNuevo = z
         items: z.array(lineaPedido, SIN_ITEMS).min(1, SIN_ITEMS).max(30, MUCHAS_LINEAS),
         // Sin forma de entrega (clientes viejos o un pedido por teléfono) se
         // asume «recoger», que es gratis y no cambia el total.
-        entrega: z.preprocess((v) => v ?? "recoger", z.enum(Object.keys(ENTREGAS), ENTREGA)),
+        entrega: z.enum(Object.keys(ENTREGAS), ENTREGA).nullish().transform((v) => v ?? "recoger"),
         direccion: z.string().nullish().transform((v) => (v && v.trim() ? v.trim().slice(0, 255) : null)),
         notas: z.string().nullish().transform((v) => (v && v.trim() ? v.trim().slice(0, 500) : null)),
         distancia: z.unknown().optional(),
@@ -175,7 +175,10 @@ const DISPONIBLE = { error: "cantidad_disponible debe ser un entero entre 0 y 99
 
 // Precio: número o texto con un número, mayor que 0 y razonable. Un valor
 // negativo, vacío o texto rompería el total de los pedidos.
-const precio = z.union([z.number(PRECIO), z.string(PRECIO).trim().min(1, PRECIO)], PRECIO).pipe(z.coerce.number(PRECIO).gt(0, PRECIO).lt(1000000, PRECIO));
+const precio = z
+  .union([z.number(PRECIO), z.string(PRECIO).trim().min(1, PRECIO)], PRECIO)
+  .transform(Number) // "abc" da NaN y "Infinity" da Infinity: z.number() rechaza los dos
+  .pipe(z.number(PRECIO).gt(0, PRECIO).lt(1000000, PRECIO));
 
 // Inventario: "" o null = sin control (se hornea bajo pedido), 0 = agotado,
 // N = unidades que quedan. Si no viene, la petición no habla del inventario.

@@ -16,6 +16,10 @@ const crypto = require("crypto");
 // Cumple la interfaz Store de express-rate-limit (init, get, increment,
 // decrement, resetKey).
 class AlmacenLimitesMySQL {
+  /**
+   * pool y prefijo son obligatorios: si faltan, el constructor lo dice con un mensaje claro.
+   * @param {{ pool?: any, prefijo?: string, secreto?: string, ahora?: () => number, probabilidadLimpieza?: number }} opciones
+   */
   constructor({ pool, prefijo, secreto = process.env.JWT_SECRET || "", ahora = () => Date.now(), probabilidadLimpieza = 0.02 } = {}) {
     if (!pool) throw new Error("AlmacenLimitesMySQL necesita un pool de MySQL");
     if (!prefijo) throw new Error("AlmacenLimitesMySQL necesita un prefijo por límite");

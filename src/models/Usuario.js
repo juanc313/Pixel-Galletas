@@ -10,6 +10,7 @@ class Usuario {
     this.creado_en = creado_en;
   }
 
+  /** @param {{ nombre: string, correo: string, contrasenaHasheada: string, rol?: string }} datos */
   static async crear({ nombre, correo, contrasenaHasheada, rol }) {
     const [result] = await pool.query(
       "INSERT INTO usuarios (nombre, correo, contrasena, rol) VALUES (?, ?, ?, ?)",

@@ -165,10 +165,11 @@ class Pedido {
         [item.cantidad, item.producto_id, item.cantidad]
       );
       if (movimiento.affectedRows === 0) {
-        const error = new Error(`Ya no quedan unidades suficientes de ${item.nombre_sabor}`);
-        error.codigo = "SIN_CUPO";
-        error.producto = item.nombre_sabor;
-        throw error;
+        // codigo y producto los lee el controlador para explicarle al cliente qué pasó.
+        throw Object.assign(new Error(`Ya no quedan unidades suficientes de ${item.nombre_sabor}`), {
+          codigo: "SIN_CUPO",
+          producto: item.nombre_sabor,
+        });
       }
     }
   }

@@ -6,6 +6,29 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.5 · Parche «Lupa de detective»
+*2 de diciembre de 2026*
+
+- **TypeScript revisa el servidor en cada push:** lee el JavaScript de
+  `src/`, `server.js` y `api/` sin convertirlo ni cambiarlo («modo
+  revisión») y avisa si una función recibe algo que no espera o se usa una
+  propiedad que no existe. Se corre con `npm run typecheck`; la
+  configuración está en `tsconfig.json` y también es un paso del trabajo
+  «test» de GitHub Actions.
+- **Lo que encontró la primera vez (32 avisos), ya resuelto:**
+  - el puerto de la base de datos llegaba como texto desde las variables de
+    entorno; ahora se pasa a número;
+  - el error de «ya no quedan unidades» se arma de una forma que TypeScript
+    entiende (sigue diciendo lo mismo al cliente);
+  - dos funciones ahora describen qué datos reciben (crear usuario y el
+    almacén de límites de intentos);
+  - dos reglas de Zod escritas de forma equivalente pero más clara;
+  - la mayoría (22) eran de cómo la librería de MySQL describe sus
+    resultados: se le dijo a TypeScript que las filas dependen de cada
+    consulta.
+- **Para el cliente nada cambia.** Se empieza sin el modo estricto; se puede
+  activar más adelante.
+
 ## 1.19.4 · Parche «Cronómetro de carrera»
 *1 de diciembre de 2026*
 

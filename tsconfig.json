@@ -1,0 +1,22 @@
+{
+  // TypeScript en «modo revisión»: lee el JavaScript del servidor SIN
+  // convertirlo ni generar archivos (noEmit) y avisa si una función recibe
+  // algo que no espera o se usa una propiedad que no existe.
+  // Uso: npm run typecheck   (también corre en GitHub Actions)
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "node16",
+    "moduleResolution": "node16",
+    "types": ["node"],
+    // Empezamos sin el modo estricto: primero los errores claros. El modo
+    // estricto (null, any implícito) se puede activar más adelante.
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["server.js", "api/**/*.js", "src/**/*.js"]
+}

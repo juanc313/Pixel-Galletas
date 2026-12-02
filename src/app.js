@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
-const helmet = require("helmet");
+// helmet se exporta también como `.default`; así lo entiende TypeScript.
+const helmet = require("helmet").default;
 const path = require("path");
 
 const usuarioRoutes = require("./routes/usuarioRoutes");
