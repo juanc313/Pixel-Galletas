@@ -1,6 +1,6 @@
 {
   "name": "pixel-galletas-api",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "description": "Aplicación web de Pixel Galletas: API REST (Node.js + Express + MySQL) y frontend en HTML, CSS y JavaScript.",
   "main": "server.js",
   "scripts": {
@@ -15,7 +15,8 @@
     "api:pruebas": "node scripts/servidor-pruebas-api.js",
     "traducir": "node scripts/traducir.js",
     "test:e2e": "playwright test",
-    "vendor:lit": "esbuild scripts/lit-entrada.js --bundle --format=esm --minify --legal-comments=eof --outfile=public/vendor/lit.js"
+    "vendor:lit": "esbuild scripts/lit-entrada.js --bundle --format=esm --minify --legal-comments=eof --outfile=public/vendor/lit.js",
+    "test:lighthouse": "lhci autorun"
   },
   "keywords": [],
   "author": "",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "esbuild": "^0.28.2",
     "lit": "^3.3.3"

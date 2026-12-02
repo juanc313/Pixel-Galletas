@@ -193,4 +193,4 @@ Nunca borra, modifica ni rellena datos. Se puede ejecutar las veces que se quier
 - Retención: los eventos de la medición de más de 180 días se borran al arrancar y cada 24 horas.
 - Limitaciones: el token se guarda en `localStorage`; en local el servidor funciona por HTTP (Vercel publica por HTTPS); `POST /api/eventos`
   es público (un script puede inflar la medición, aunque no puede tocar precios ni pedidos).
-- Integración continua: `.github/workflows/ci.yml` instala con el lockfile, verifica sintaxis, ejecuta `npm test` y, en un trabajo aparte, las pruebas en navegador (`npm run test:e2e`).
+- Integración continua: `.github/workflows/ci.yml` instala con el lockfile, verifica sintaxis, ejecuta `npm test` y, en trabajos aparte, las pruebas en navegador (`npm run test:e2e`) y **Lighthouse CI** (`npm run test:lighthouse`: rendimiento, accesibilidad, buenas prácticas y SEO de las páginas principales, con mínimos en `lighthouserc.js` e informes guardados como artefacto).

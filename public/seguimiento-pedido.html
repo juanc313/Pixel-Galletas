@@ -43,6 +43,12 @@
   <link rel="apple-touch-startup-image" href="/img/inicio/apple-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="/img/inicio/apple-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="manifest" href="/manifest.json">
+  <!-- Las letras pixel se piden antes de dibujar: si llegaban tarde, el texto
+       cambiaba de tamaño y la página saltaba (Lighthouse: cambio de diseño). -->
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/silkscreen-700-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/silkscreen-400-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/jersey15-cifras.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-400-latin.woff2" crossorigin>
   <link rel="stylesheet" href="/css/fuentes.css">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/paginas-8bit.css">

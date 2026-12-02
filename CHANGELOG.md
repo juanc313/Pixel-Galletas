@@ -6,6 +6,25 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.1 · Parche «Velocímetro»
+*1 de diciembre de 2026*
+
+- **Lighthouse CI en cada push:** califica de 0 a 100 el rendimiento, la
+  accesibilidad, las buenas prácticas y el SEO de la portada, las preguntas,
+  el seguimiento y el combo. Si la accesibilidad, las buenas prácticas o el SEO
+  bajan de 95, o la página «salta» demasiado al cargar, el push queda en rojo;
+  el rendimiento avisa bajo 80. Los informes quedan guardados en GitHub
+  Actions durante 14 días. Se corre con `npm run test:lighthouse`.
+- **Combo personalizado más rápido y estable** (lo encontró Lighthouse):
+  - la tabla de los tres combos se dibuja de una vez, sin esperar al
+    catálogo: ya no empuja la página hacia abajo al aparecer;
+  - las letras pixel se piden antes de dibujar la página, en todas las
+    páginas sueltas: el texto ya no cambia de tamaño al llegar la fuente;
+  - el título «Arma tu combo» quedó en el orden correcto para los lectores de
+    pantalla (después del título principal).
+  - Resultado en el servidor de pruebas: rendimiento de 53 a 89 y
+    accesibilidad de 99 a 100.
+
 ## 1.19 · Primer componente
 *1 de diciembre de 2026*
 

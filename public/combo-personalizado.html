@@ -43,6 +43,12 @@
   <link rel="apple-touch-startup-image" href="/img/inicio/apple-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="/img/inicio/apple-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="manifest" href="/manifest.json">
+  <!-- Las letras pixel se piden antes de dibujar: si llegaban tarde, el texto
+       cambiaba de tamaño y la página saltaba (Lighthouse: cambio de diseño). -->
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/silkscreen-700-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/silkscreen-400-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/jersey15-cifras.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/rubik-400-latin.woff2" crossorigin>
   <link rel="stylesheet" href="/css/fuentes.css">
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/tema-claro.css">
@@ -137,14 +143,14 @@
         </label>
       </div>
       <div class="calc-marcador" id="calc-marcador" aria-hidden="true"></div>
-      <p class="calc-resultado" aria-live="polite" id="calc-resultado"></p>
+      <p class="calc-resultado" aria-live="polite" id="calc-resultado">Cargando precios…</p>
       <p class="calc-detalle" id="calc-detalle"></p>
       <table class="calc-tabla" aria-label="Precio por cantidad de combos">
         <thead><tr><th>Combo</th><th>Galletas</th><th>Total</th><th>Por galleta</th></tr></thead>
         <tbody id="calc-tabla-cuerpo"></tbody>
       </table>
       <div class="armador-combo" id="armador-combo" hidden>
-        <h4>Arma tu combo</h4>
+        <h2 class="armador-titulo">Arma tu combo</h2>
         <p class="subtitulo">Elige el sabor de cada galleta normal.</p>
         <div id="armador-sabores"></div>
         <p class="calc-resultado" id="armador-total" aria-live="polite"></p>

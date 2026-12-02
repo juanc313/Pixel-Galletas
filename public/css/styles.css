@@ -1166,7 +1166,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 @media (prefers-reduced-motion: no-preference) {
   .calc-pieza { animation: calc-caer var(--d-ui) var(--e-rebote) both; animation-delay: calc(var(--i, 0) * 45ms); }
 }
-.calc-detalle { margin: 0; font-size: var(--t-xs); color: var(--suave); }
+.calc-detalle { margin: 0; font-size: var(--t-xs); color: var(--suave); min-height: 3em; } /* dos líneas reservadas: no empuja la tabla al llenarse */
 #armador-aviso { font-size: var(--t-sm); color: var(--crema); }
 #btn-vaciar-carrito { min-height: 44px; }
 .calc-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-xs); }
@@ -1183,6 +1183,9 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   box-shadow: var(--px-inferior-masa); }
 .armador-combo[hidden] { display: none; }
 .armador-combo h4 { margin: 0; }
+/* En la página del combo es un h2 (después del h1; antes saltaba a h4 y los lectores
+   de pantalla perdían el orden), pero se ve igual que el h4 de antes. */
+.armador-combo .armador-titulo { margin: 0; font-family: inherit; font-size: 1em; line-height: inherit; text-shadow: none; }
 .armador-combo label { display: grid; gap: var(--s-1); font-size: var(--t-sm); color: var(--crema); }
 .armador-combo > button { justify-self: start; font-family: var(--titulos); padding: var(--s-3) var(--s-5);
   background: var(--diamante); color: var(--noche); border: 0; box-shadow: var(--sombra-dura); cursor: pointer; }

@@ -1544,6 +1544,19 @@ export class CalculadoraCombos {
     const det = this.$("calc-detalle");
     const tabla = this.$("calc-tabla-cuerpo");
     tabla.replaceChildren();
+    // Tabla: los tres combos, para comparar sin cambiar los números. Sus precios
+    // son fijos (COMBOS), así que se dibuja de una vez, sin esperar al catálogo:
+    // antes aparecía tarde y empujaba la página hacia abajo (Lighthouse).
+    for (const combo of COMBOS) {
+      const fila = document.createElement("tr");
+      const galletas = combo.especiales + combo.normales;
+      for (const texto of [combo.nombre, String(galletas), pesos(combo.precio), pesos(Math.round(combo.precio / galletas))]) {
+        const td = document.createElement("td");
+        td.textContent = texto;
+        fila.append(td);
+      }
+      tabla.append(fila);
+    }
     if (!special || !normal) {
       res.textContent = "Cargando precios…";
       det.textContent = "";
@@ -1562,17 +1575,6 @@ export class CalculadoraCombos {
       det.textContent = c.ahorro > 0
         ? `Ahorras ${pesos(c.ahorro)} frente a comprarlas sueltas (${pesos(c.porGalleta)} por galleta).`
         : `Precio de combo: ${pesos(c.porGalleta)} por galleta.`;
-    }
-    // Tabla: los tres combos, para comparar sin cambiar los números.
-    for (const combo of COMBOS) {
-      const fila = document.createElement("tr");
-      const galletas = combo.especiales + combo.normales;
-      for (const texto of [combo.nombre, String(galletas), pesos(combo.precio), pesos(Math.round(combo.precio / galletas))]) {
-        const td = document.createElement("td");
-        td.textContent = texto;
-        fila.append(td);
-      }
-      tabla.append(fila);
     }
   }
 

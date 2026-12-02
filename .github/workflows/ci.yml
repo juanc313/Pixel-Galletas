@@ -45,3 +45,24 @@ jobs:
           name: informe-playwright
           path: playwright-report/
           retention-days: 7
+
+  # Calificación de Lighthouse (rendimiento, accesibilidad, buenas prácticas y
+  # SEO) de las páginas principales. Los mínimos están en lighthouserc.js.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lighthouse CI
+        run: npm run test:lighthouse
+      - name: Guardar los informes de Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-lighthouse
+          path: .lighthouseci/informes/
+          retention-days: 14

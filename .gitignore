@@ -30,3 +30,6 @@ scripts/cambiar-contrasena-admin.js
 # Resultados de las pruebas en navegador (Playwright): se generan en cada corrida
 /test-results/
 /playwright-report/
+
+# Informes de Lighthouse CI
+/.lighthouseci/
