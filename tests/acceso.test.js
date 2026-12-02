@@ -33,7 +33,7 @@ test("Pantalla de acceso: abrir, entrar, cerrar sesión y sesión vencida", asyn
   assert.equal(E["btn-acceso"].textContent, "Acceso");
   assert.equal(E["vista-acceso"].hidden, false);
 
-  window.dispatchEvent(new Event("sesion-vencida"));
+  globalThis.window.dispatchEvent(new Event("sesion-vencida"));
   assert.equal(E.acceso.hidden, false);
   assert.ok(E.mensaje.textContent.includes("venció"));
 });

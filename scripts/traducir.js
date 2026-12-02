@@ -403,6 +403,9 @@ function protegerNombres(html) {
   for (const nombre of [...NO_TRADUCIR].sort((a, b) => b.length - a.length)) {
     resultado = resultado.split(escapar(nombre)).join(`\u0000${NO_TRADUCIR.indexOf(nombre)}\u0001`);
   }
+  // \u0000 y \u0001 son marcas propias (caracteres que nunca aparecen en un texto) que rodean el
+  // número de un nombre protegido; son de control a propósito.
+  // eslint-disable-next-line no-control-regex
   return resultado.replace(/\u0000(\d+)\u0001/g, (todo, i) => `<span translate="no">${escapar(NO_TRADUCIR[i])}</span>`);
 }
 

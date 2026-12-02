@@ -1,5 +1,5 @@
 import { ApiClient, Sesion } from "./api.js";
-import { CONTACTO, urlWhatsApp } from "./config.js";
+import { urlWhatsApp } from "./config.js";
 import { enIngles, EN, precioEn } from "./textos-en.js";
 import { idVisita } from "./analitica.js";
 import { escucharGlobal } from "./registro-global.js";

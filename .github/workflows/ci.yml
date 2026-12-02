@@ -20,6 +20,8 @@ jobs:
           node --check server.js
           node --check src/app.js
           for f in public/js/*.js; do node --check "$f"; done
+      - name: Revisor de código (ESLint)
+        run: npm run lint
       - name: Pruebas
         run: npm test
 

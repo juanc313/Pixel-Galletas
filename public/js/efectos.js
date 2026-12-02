@@ -1007,7 +1007,7 @@ try {
     const pintar = () => {
       t += 1;
       ctx.clearRect(0, 0, ancho, alto);
-      for (let p of particulas) {
+      for (const p of particulas) {
         p.y += p.v; p.x += Math.sin(p.d + p.y / 60) * .25;
         if ((p.brasa && p.y < -12) || (!p.brasa && p.y > alto + 12)) {
           Object.assign(p, nuevaParticula(false));

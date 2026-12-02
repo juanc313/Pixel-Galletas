@@ -6,6 +6,24 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.3 · Parche «Ojo de halcón»
+*1 de diciembre de 2026*
+
+- **ESLint revisa el código en cada push:** lee todo el JavaScript del
+  proyecto (servidor, sitio, service worker, scripts y pruebas) sin
+  ejecutarlo y avisa de errores comunes: variables que no existen o que nunca
+  se usan, comparaciones flojas (`==`), `let` que debería ser `const`.
+  Si encuentra algo, el trabajo «test» de GitHub Actions queda en rojo. Se
+  corre con `npm run lint`; las reglas están en `eslint.config.js`.
+- **Lo que encontró la primera vez, ya arreglado:** un import que sobraba en
+  el carrito (`CONTACTO`), un `let` que nunca cambiaba en los efectos de la
+  portada y una prueba que usaba `window` sin decir de dónde salía.
+- **Lo que se dejó a propósito, con su explicación en la configuración:** los
+  `var` de los scripts que cargan antes que todo (cambiarlos podría romper
+  cómo se comparten entre sí), el `==` de la base falsa de las pruebas
+  (imita a MySQL) y las marcas invisibles del traductor.
+- **Para el cliente nada cambia.**
+
 ## 1.19.2 · Parche «Guardián del portal»
 *1 de diciembre de 2026*
 
