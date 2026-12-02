@@ -81,7 +81,8 @@ test("Despliegue: la herramienta de fotos no se publica y nadie la enlaza", () =
   assert.ok(ignorados.includes("public/_fotos-dyme.html"));
   assert.ok(ignorados.includes("public/img/_dyme/"));
   const paginas = fs.readdirSync(path.join(raiz, "public")).filter((f) => /\.(html|js|json|txt)$/.test(f) && f !== "_fotos-dyme.html");
-  const scripts = fs.readdirSync(path.join(raiz, "public/js")).map((f) => `js/${f}`);
+  // Solo archivos .js (public/js también tiene carpetas, como componentes/).
+  const scripts = fs.readdirSync(path.join(raiz, "public/js")).filter((f) => f.endsWith(".js")).map((f) => `js/${f}`);
   const hojas = fs.readdirSync(path.join(raiz, "public/css")).map((f) => `css/${f}`);
   for (const archivo of [...paginas, ...scripts, ...hojas]) {
     const texto = leer(`public/${archivo}`);

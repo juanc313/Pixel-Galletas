@@ -31,6 +31,10 @@ export const EN = {
   // no cabe en el diccionario. Recibe [["⚔️ Guerrero", "Pixel Chocolate"], …].
   personajes: (pares) => `The characters: ${pares.map(([clase, sabor]) => `${t(clase)} is the ${sabor}`).join("; ")}.`,
 
+  // Globo de idiomas (componentes/selector-idioma.js).
+  globoEtiqueta: "Language: English. Choose language",
+  globoTitulo: "Choose language",
+
   // Minijuego (juego.js).
   juego: (rango, puntos) =>
     `Hi Pixel Galletas! I played "Catch the Cookie" on your website and reached the ${t(rango)} rank with ${plural(puntos, "point", "points")} 🎮🍪`,

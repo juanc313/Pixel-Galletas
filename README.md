@@ -13,9 +13,9 @@ and manages orders, products and users from an admin panel.
 |---|---|
 | Backend | Node.js, Express 5, REST API |
 | Database | MySQL (Aiven in production), parameterized queries with `mysql2` |
-| Frontend | HTML, CSS and vanilla JavaScript (no framework), installable PWA |
+| Frontend | HTML, CSS and JavaScript modules, installable PWA. Web components with **Lit** (bundled once into `public/vendor/lit.js`, so the site has no build step) |
 | Auth & security | JWT, bcrypt, role checks in the database, `helmet` + strict CSP, rate limiting |
-| Testing & CI | Node.js test runner (227 tests), GitHub Actions, Postman collection |
+| Testing & CI | Node.js test runner (277 tests), Playwright browser tests with axe-core accessibility checks, GitHub Actions, Postman collection |
 | Hosting | Vercel (static site + serverless API) |
 
 ## Features

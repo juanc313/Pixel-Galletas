@@ -423,6 +423,9 @@ html.traduciendo body { visibility: hidden; }
 /* Idioma: el globo (dibujo de líneas, toma el color del botón) y la lista con
    la bandera de cada idioma. Usa el mismo botón y panel que el tema. */
 .idioma-boton { display: grid; place-items: center; }
+/* <pixel-selector-idioma> (componente de Lit): mientras su módulo carga, guarda
+   el espacio del botón para que la torre no salte cuando aparece. */
+pixel-selector-idioma:not(:defined) { width: 2.75rem; height: 2.75rem; }
 .icono-globo { display: block; width: 1.5rem; height: 1.5rem; }
 .idioma-panel { min-width: 9.5rem; }
 .idioma-op { display: flex; align-items: center; gap: var(--s-2); white-space: nowrap; }

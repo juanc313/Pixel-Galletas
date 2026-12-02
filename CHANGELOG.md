@@ -6,6 +6,24 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19 · Primer componente
+*1 de diciembre de 2026*
+
+- **Lit llega a la tienda:** el globo de idiomas de la torre flotante ahora es
+  un componente web de Lit, `<pixel-selector-idioma>`: una etiqueta propia que
+  junta su HTML, su estado (abierto o cerrado, idioma actual) y su
+  comportamiento. Es la base para ir convirtiendo otras piezas de la interfaz.
+- **Para el cliente se ve y funciona igual:** el globo, las banderas, el cierre
+  con Escape o al tocar fuera, y la sincronía con el botón ES · EN de la barra.
+  Las 14 pruebas en navegador y las 18 de accesibilidad pasaron sin cambiar
+  ninguna.
+- **Sin paso de compilación:** Lit se empaqueta una sola vez en
+  `public/vendor/lit.js` (15 KB, unos 5 KB comprimido) y el sitio lo importa
+  como un módulo más. Se regenera con `npm run vendor:lit`.
+- **Hecho a la medida del sitio:** el componente se dibuja en la página
+  normal (sin «shadow DOM»), así le llegan los temas oscuro y claro y el motor
+  de traducción.
+
 ## 1.18.2 · Parche «Para todos los jugadores»
 *1 de diciembre de 2026*
 

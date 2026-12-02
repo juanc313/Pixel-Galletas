@@ -4,7 +4,9 @@
 
 Aplicación web de la marca **Pixel Galletas**: catálogo público de galletas, acceso con cuentas
 (autenticación) y paneles de administración de productos y usuarios. Incluye **backend** (API REST con
-Node.js, Express y MySQL) y **frontend** (HTML, CSS y JavaScript con clases), conectados por la API.
+Node.js, Express y MySQL) y **frontend** (HTML, CSS y JavaScript con clases), conectados por la API. Las piezas
+de interfaz nuevas se hacen como **componentes web con Lit** (el primero es el globo de idiomas,
+`public/js/componentes/selector-idioma.js`).
 
 ## Requisitos
 - Node.js (versión LTS) y npm
@@ -45,7 +47,10 @@ api/index.js             Punto de entrada en Vercel
 src/                     Backend: config, models, controllers, middlewares, routes
 public/                  Frontend: index.html, css/, img/ (logo y fotos), js/
                          (api.js, auth.js, productos.js, pedidos.js, contacto.js, config.js, usuarios.js)
+public/js/componentes/   Componentes web con Lit (selector-idioma.js)
+public/vendor/lit.js     Lit empaquetado en un solo archivo (se regenera con `npm run vendor:lit`)
 tests/                   Pruebas automáticas
+tests-e2e/               Pruebas en navegador con Playwright y accesibilidad con axe-core
 docs/PLAN_DE_PRUEBAS.md  Casos de prueba manuales y automáticos
 ```
 

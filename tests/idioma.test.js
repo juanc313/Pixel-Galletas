@@ -360,20 +360,24 @@ test("Idioma: con el diccionario real, Pixelito, el juego y el servidor salen en
 });
 
 // ---------- 1.16: globo de idiomas en la torre flotante ----------
-test("Idioma: cada página trae el globo con la lista de idiomas y sus banderas", () => {
+test("Idioma: cada página trae el globo como componente de Lit, con la lista de idiomas y sus banderas", () => {
   for (const pagina of PAGINAS) {
     const html = leer(`public/${pagina}`);
-    assert.match(html, /id="idioma-boton"[^>]*aria-controls="idioma-panel"/, `${pagina}: botón del globo`);
-    assert.match(html, /<div class="tema-panel idioma-panel" id="idioma-panel" hidden>/, `${pagina}: lista cerrada al cargar`);
-    assert.match(html, /data-idioma-opcion="es" lang="es" translate="no"[^>]*><img class="bandera" src="\/img\/banderas\/co\.svg" alt=""[^>]*>Español</, `${pagina}: español con Colombia`);
-    assert.match(html, /data-idioma-opcion="en" lang="en" translate="no"[^>]*><img class="bandera" src="\/img\/banderas\/us\.svg" alt=""[^>]*>English</, `${pagina}: inglés con Estados Unidos`);
+    assert.ok(html.includes('<pixel-selector-idioma class="idioma-selector ajuste-flotante"></pixel-selector-idioma>'), `${pagina}: componente del globo`);
+    assert.ok(html.includes('<script type="module" src="/js/componentes/selector-idioma.js"></script>'), `${pagina}: módulo del componente`);
     // El globo va primero en la torre, antes del tema.
-    assert.ok(html.indexOf('id="idioma-boton"') < html.indexOf('id="tema-boton"'), `${pagina}: orden de la torre`);
+    assert.ok(html.indexOf("<pixel-selector-idioma") < html.indexOf('id="tema-boton"'), `${pagina}: orden de la torre`);
   }
   for (const bandera of ["co", "us"]) assert.ok(fs.existsSync(path.join(raiz, "public", "img", "banderas", `${bandera}.svg`)));
-  const motor = leer("public/js/idioma.js");
-  assert.match(motor, /closest\("\[data-idioma-opcion\]"\)/, "elegir una opción cambia el idioma");
-  assert.match(motor, /e\.key === "Escape"/, "Escape cierra la lista");
+  const componente = leer("public/js/componentes/selector-idioma.js");
+  assert.ok(componente.includes('import { LitElement, html } from "/vendor/lit.js"'), "usa Lit empaquetado en el propio sitio");
+  assert.match(componente, /createRenderRoot\(\) \{\s*return this;/, "sin shadow DOM: le llegan los estilos y la traducción");
+  for (const parte of ['id="idioma-boton"', 'id="idioma-panel"', "data-idioma-opcion=", 'translate="no"', "/img/banderas/co.svg", "/img/banderas/us.svg", '"Español"', '"English"']) {
+    assert.ok(componente.includes(parte), parte);
+  }
+  assert.ok(componente.includes('e.key === "Escape"'), "Escape cierra la lista");
+  assert.ok(leer("public/js/idioma.js").includes("cambiar: function (nuevo) { cambiar(nuevo); }"), "idioma.js le presta el cambio de idioma");
+  assert.ok(fs.existsSync(path.join(raiz, "public", "vendor", "lit.js")), "Lit empaquetado (npm run vendor:lit)");
 });
 
 test("Idioma: mide el cambio de idioma y la visita en inglés con la medición propia", () => {

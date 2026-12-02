@@ -28,7 +28,9 @@ const EXCLUIDAS = new Set(["_fotos-dyme.html"]);
 // Nombres propios que se quedan igual en inglés.
 const NO_TRADUCIR = ["Pixel Galletas", "Pixelito", "Bakery VDOGames", "Special Edition", "Nequi", "WhatsApp",
   "Instagram", "Telegram", "Vercel", "Aiven", "DeepL", "Cúcuta", "Villa del Rosario", "Los Patios", "El Zulia",
-  "Centro Comercial La Estrella", "La Estrella", "Norte de Santander", "@pixel_galletas", "DYME"];
+  "Centro Comercial La Estrella", "La Estrella", "Norte de Santander", "@pixel_galletas", "DYME",
+  // Nombres de los idiomas en el globo: cada uno va escrito en su propio idioma.
+  "Español", "English"];
 
 // Palabras sueltas que el código mete dentro de sus plantillas («Ya llevas
 // ${n} ${"galleta" o "galletas"} en el carrito»). DeepL no las ve porque llegan
@@ -279,10 +281,18 @@ function leerCadenas(codigo, { soloPrimera = false } = {}) {
   return salida;
 }
 
+// Todos los .js de public/js, también los de sus carpetas (componentes/).
+function archivosJs(carpeta) {
+  return fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((e) => {
+    const ruta = path.join(carpeta, e.name);
+    if (e.isDirectory()) return archivosJs(ruta);
+    return e.name.endsWith(".js") && !JS_EXCLUIDOS.has(e.name) ? [ruta] : [];
+  }).sort();
+}
+
 function juntarTextosJs(motor, salida) {
-  const carpeta = path.join(PUBLICO, "js");
-  for (const archivo of fs.readdirSync(carpeta).filter((f) => f.endsWith(".js") && !JS_EXCLUIDOS.has(f)).sort()) {
-    for (const { comilla, cadena } of leerCadenas(fs.readFileSync(path.join(carpeta, archivo), "utf8"))) {
+  for (const ruta of archivosJs(path.join(PUBLICO, "js"))) {
+    for (const { comilla, cadena } of leerCadenas(fs.readFileSync(ruta, "utf8"))) {
       if (!esTextoVisible(cadena)) continue;
       if (comilla === "`" && cadena.includes("${}")) {
         let k = 0;

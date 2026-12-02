@@ -373,16 +373,8 @@
       b.setAttribute("aria-label", idioma === "en" ? "ES EN: language English, switch to Spanish" : "ES EN: idioma español, cambiar a inglés");
       b.setAttribute("title", idioma === "en" ? "Cambiar a español" : "Switch to English");
     }
-    // Botón del globo (torre flotante) y su lista: marca el idioma actual.
-    var globo = document.getElementById("idioma-boton");
-    if (globo) {
-      globo.setAttribute("aria-label", idioma === "en" ? "Language: English. Choose language" : "Idioma: español. Elegir idioma");
-      globo.setAttribute("title", idioma === "en" ? "Choose language" : "Elegir idioma");
-    }
-    var opciones = document.querySelectorAll("[data-idioma-opcion]");
-    for (var j = 0; j < opciones.length; j++) {
-      opciones[j].setAttribute("aria-pressed", String(opciones[j].getAttribute("data-idioma-opcion") === idioma));
-    }
+    // El globo de la torre es un componente aparte (componentes/selector-idioma.js):
+    // se entera del cambio por el evento «idioma-cambiado».
   }
 
   // Medición del idioma (misma medición propia de analitica.js: sin cookies ni
@@ -424,26 +416,12 @@
     medir("visita_ingles");
   }
 
-  // Lista de idiomas del globo: se abre y se cierra como la del tema.
-  function abrirListaIdiomas(abrir, devolverFoco) {
-    var panel = document.getElementById("idioma-panel");
-    var globo = document.getElementById("idioma-boton");
-    if (!panel || !globo) return;
-    panel.hidden = !abrir;
-    globo.setAttribute("aria-expanded", String(abrir));
-    yAlAbrir = window.scrollY;
-    if (abrir) {
-      var actual = panel.querySelector('[aria-pressed="true"]');
-      if (actual) actual.focus();
-    } else if (devolverFoco) {
-      globo.focus();
-    }
-  }
-
   // Para lo que no está en la página (el mensaje del teléfono mal escrito,
   // avisos): el código llama PixelIdioma.t("texto en español").
   window.PixelIdioma = {
     actual: function () { return idioma; },
+    // Lo usa el globo de idiomas (componentes/selector-idioma.js).
+    cambiar: function (nuevo) { cambiar(nuevo); },
     t: function (texto) {
       if (idioma !== "en" || !traductor) return texto;
       return traductor.buscar(texto) || texto;
@@ -532,35 +510,8 @@
   document.addEventListener("click", function (e) {
     if (!e.target.closest) return;
     var boton = e.target.closest("[data-idioma-boton]");
-    if (boton) { cambiar(idioma === "en" ? "es" : "en"); return; }
-    // Globo: abre o cierra la lista. Una opción: cambia y cierra.
-    if (e.target.closest("#idioma-boton")) {
-      var panel = document.getElementById("idioma-panel");
-      abrirListaIdiomas(!!(panel && panel.hidden));
-      return;
-    }
-    var opcion = e.target.closest("[data-idioma-opcion]");
-    if (opcion) {
-      cambiar(opcion.getAttribute("data-idioma-opcion"));
-      abrirListaIdiomas(false, true);
-      return;
-    }
-    // Clic fuera de la lista: se cierra.
-    if (!e.target.closest("#idioma-panel")) abrirListaIdiomas(false);
+    if (boton) cambiar(idioma === "en" ? "es" : "en");
   });
-  document.addEventListener("keydown", function (e) {
-    var panel = document.getElementById("idioma-panel");
-    if (e.key === "Escape" && panel && !panel.hidden) abrirListaIdiomas(false, true);
-  });
-  // Al bajar por la página, la lista abierta no se queda flotando encima. Solo
-  // si la persona se desplazó de verdad: si la página todavía venía bajando
-  // sola (por ejemplo, justo después de tocar un enlace del menú), la lista se
-  // abría y se cerraba en el mismo instante.
-  var yAlAbrir = 0;
-  window.addEventListener("scroll", function () {
-    var panel = document.getElementById("idioma-panel");
-    if (panel && !panel.hidden && Math.abs(window.scrollY - yAlAbrir) > 60) abrirListaIdiomas(false);
-  }, { passive: true });
 
   // Quien llega con el inglés ya elegido (de otra visita) también cuenta.
   medirVisitaEnIngles();
