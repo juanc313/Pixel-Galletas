@@ -1,6 +1,7 @@
 const pool = require("../config/db");
 const errorInterno = require("../util/errorInterno");
 const Carrito = require("../models/Carrito");
+const { validar, esquemas } = require("../validacion/esquemas");
 
 const TOPE_LINEA = 100; // mismo tope que el resto de la API
 
@@ -18,19 +19,13 @@ class CarritoController {
   // Cuerpo: { items: [{ producto_id, cantidad }] }. Reemplaza el carrito entero.
   static async reemplazar(req, res) {
     try {
-      const { items } = req.body;
-      if (!Array.isArray(items) || items.length > 50) {
-        return res.status(400).json({ error: "items debe ser una lista de hasta 50 sabores" });
-      }
+      const revisado = validar(esquemas.carrito, req.body);
+      if (revisado.error) return res.status(400).json({ error: revisado.error });
+      const { items } = revisado.datos;
 
       // Se agrupa por sabor: si llega repetido, se suman las cantidades.
       const pedido = new Map();
-      for (const item of items) {
-        const id = Number(item?.producto_id);
-        const cantidad = Number(item?.cantidad);
-        if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(cantidad) || cantidad < 1) {
-          return res.status(400).json({ error: "Cada sabor necesita producto_id y una cantidad entera mayor que 0" });
-        }
+      for (const { producto_id: id, cantidad } of items) {
         pedido.set(id, (pedido.get(id) || 0) + cantidad);
       }
 

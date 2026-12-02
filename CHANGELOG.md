@@ -6,6 +6,25 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.2 · Parche «Guardián del portal»
+*1 de diciembre de 2026*
+
+- **Zod revisa los datos que llegan al servidor:** las reglas de cada pedido,
+  cuenta, sabor, carrito y evento están ahora en un solo archivo,
+  `src/validacion/esquemas.js`, en vez de repartidas en los controladores
+  con muchos `if` escritos a mano. Cada esquema dice cómo debe ser el dato
+  (texto, teléfono de 7 a 15 dígitos, cantidad entera entre 1 y 100, una de
+  las formas de entrega…) y Zod rechaza lo demás antes de que llegue a la
+  base de datos.
+- **Para el cliente nada cambia:** los mensajes de error son los mismos (y
+  siguen saliendo en inglés en la versión en inglés), y las 277 pruebas de
+  siempre pasaron sin tocar ninguna.
+- **Un poco más seguro:** la edición de una cuenta desde el panel solo deja
+  pasar nombre, correo y rol, y la de un sabor solo sus cuatro campos; un
+  cuerpo que no es un objeto recibe un mensaje claro en español en vez de un
+  error técnico.
+- **8 pruebas nuevas** (`tests/validacion.test.js`) para los esquemas.
+
 ## 1.19.1 · Parche «Velocímetro»
 *1 de diciembre de 2026*
 

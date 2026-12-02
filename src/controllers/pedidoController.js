@@ -2,10 +2,10 @@ const Pedido = require("../models/Pedido");
 const errorInterno = require("../util/errorInterno");
 const Producto = require("../models/Producto");
 const { descuentoDe, COMBOS } = require("../config/descuentos");
-const { ENTREGAS, envioDe } = require("../config/envio");
+const { envioDe } = require("../config/envio");
 const { notificarPedido } = require("../config/telegram");
 const { cargoDeRango, RANGOS_DISTANCIA } = require("../config/distancia");
-const { telefonoValido } = require("../util/telefono");
+const { validar, esquemas } = require("../validacion/esquemas");
 const Seguimiento = require("../models/Seguimiento");
 
 // El reloj de los recordatorios de Pixelito. Es secundario: si falla (por
@@ -14,8 +14,6 @@ async function seguir(pedidoId, estado) {
   try { await Seguimiento.registrarCambio(pedidoId, estado); }
   catch (error) { console.warn("[seguimiento] no se registró el cambio:", error.message); }
 }
-
-const ESTADOS_VALIDOS = ["pendiente", "en_preparacion", "listo", "entregado", "cancelado"];
 
 const NOMBRE_SPECIAL = "Pixel Special Edition";
 
@@ -64,60 +62,22 @@ class PedidoController {
   // nunca se acepta el precio que envíe el navegador.
   static async crear(req, res) {
     try {
-      const { cliente_nombre, cliente_telefono, direccion, entrega, notas, items, distancia } = req.body;
-      // Visita anónima que cierra el embudo de la medición propia (misma forma
-      // que valida el controlador de eventos). Si no viene, el pedido se guarda
-      // igual: la medición nunca puede impedir una compra.
-      const visita = /^[A-Za-z0-9]{8,16}$/.test(String(req.body.visita ?? "")) ? String(req.body.visita) : null;
-
-      // Solo texto en los campos del cliente: un objeto o una lista llegaría como "[object Object]" o se guardaría mal.
-      if ([cliente_nombre, cliente_telefono, direccion, notas, entrega].some((v) => v !== undefined && v !== null && typeof v !== "string")) {
-        return res.status(400).json({ error: "Los datos del pedido deben ser texto" });
-      }
-      if (!cliente_nombre || !String(cliente_nombre).trim()) {
-        return res.status(400).json({ error: "cliente_nombre es obligatorio" });
-      }
-      if (!telefonoValido(cliente_telefono)) {
-        return res.status(400).json({ error: "cliente_telefono debe ser un número de contacto válido (7 a 15 dígitos)" });
-      }
-      if (!Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: "El pedido debe incluir al menos un producto (items)" });
-      }
-      // Forma de entrega: una de las tres que hay. Si el cliente no elige
-      // (clientes viejos, o alguien que llama por teléfono), se asume
-      // "recoger", que es gratis y no cambia el total.
-      const formaEntrega = entrega ?? "recoger";
-      if (!ENTREGAS[formaEntrega]) {
-        return res.status(400).json({ error: `entrega debe ser una de: ${Object.keys(ENTREGAS).join(", ")}` });
-      }
-      // Un domicilio sin dirección no se puede servir, así que se pide aquí y
-      // no cuando ya el obrador tenga las galletas horneadas.
-      if (formaEntrega !== "recoger" && !(direccion && String(direccion).trim())) {
-        return res.status(400).json({ error: "Para el domicilio necesitamos la dirección de entrega" });
-      }
-      if (items.length > 30) {
-        return res.status(400).json({ error: "El pedido no puede tener más de 30 líneas distintas" });
-      }
+      // La forma de los datos (texto, teléfono, forma de entrega, cada línea
+      // con producto_id y cantidad) se revisa con el esquema de Zod
+      // (src/validacion/esquemas.js). Aquí queda lo que necesita la base de
+      // datos: que el sabor exista y que queden unidades.
+      const revisado = validar(esquemas.pedidoNuevo, req.body);
+      if (revisado.error) return res.status(400).json({ error: revisado.error });
+      const { cliente_nombre, cliente_telefono, direccion, notas, items, distancia, visita } = revisado.datos;
+      const formaEntrega = revisado.datos.entrega;
 
       // Valida cada línea y arma el detalle con los precios reales del catálogo.
       const detalle = [];
       let subtotal = 0;
-      for (const item of items) {
-        const cantidad = Number(item?.cantidad);
-        if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 100) {
-          return res.status(400).json({ error: "La cantidad de cada producto debe ser un entero entre 1 y 100" });
-        }
-        // Un entero de verdad: Number() convertiría true en 1, "1e2" en 100 o
-        // [5] en 5, y el pedido saldría con un sabor que nadie eligió.
-        const productoId = typeof item.producto_id === "string" && /^[0-9]+$/.test(item.producto_id)
-          ? Number(item.producto_id)
-          : item.producto_id;
-        if (!Number.isSafeInteger(productoId) || productoId < 1) {
-          return res.status(400).json({ error: "producto_id debe ser un entero positivo" });
-        }
+      for (const { producto_id: productoId, cantidad } of items) {
         const producto = await Producto.buscarPorId(productoId);
         if (!producto) {
-          return res.status(400).json({ error: `El producto con id ${item?.producto_id} no existe en el catálogo` });
+          return res.status(400).json({ error: `El producto con id ${productoId} no existe en el catálogo` });
         }
         // Inventario: un sabor agotado (0 unidades) no se puede pedir, y no se
         // puede pedir más de lo que queda. El modelo vuelve a comprobarlo
@@ -176,12 +136,12 @@ class PedidoController {
 
       const pedido = await Pedido.crear({
         usuario_id: req.usuario?.id ?? null,
-        cliente_nombre: String(cliente_nombre).trim().slice(0, 100),
-        cliente_telefono: String(cliente_telefono).trim(),
-        direccion: direccion ? String(direccion).trim().slice(0, 255) : null,
+        cliente_nombre,
+        cliente_telefono,
+        direccion,
         entrega: formaEntrega,
         envio,
-        notas: notas ? String(notas).trim().slice(0, 500) : null,
+        notas,
         total,
         descuento,
         visita,
@@ -210,14 +170,9 @@ class PedidoController {
   // cuerpo (nunca en la URL: el teléfono no tiene por qué quedar en el
   // historial del navegador ni en los registros del servidor).
   static async consultarEstado(req, res) {
-    const id = Number(req.body.id);
-    const telefono = String(req.body.telefono ?? "");
-    if (!Number.isInteger(id) || id < 1) {
-      return res.status(400).json({ error: "Falta el número de pedido" });
-    }
-    if (!telefonoValido(telefono)) {
-      return res.status(400).json({ error: "telefono debe ser un número de contacto válido (7 a 15 dígitos)" });
-    }
+    const revisado = validar(esquemas.consultaPedido, req.body);
+    if (revisado.error) return res.status(400).json({ error: revisado.error });
+    const { id, telefono } = revisado.datos;
     try {
       const pedido = await Pedido.buscarPublico(id, telefono);
       // Mismo mensaje con y sin coincidencia: no se revela si el número existe.
@@ -257,10 +212,9 @@ class PedidoController {
 
   static async actualizarEstado(req, res) {
     try {
-      const { estado } = req.body;
-      if (!ESTADOS_VALIDOS.includes(estado)) {
-        return res.status(400).json({ error: `estado debe ser uno de: ${ESTADOS_VALIDOS.join(", ")}` });
-      }
+      const revisado = validar(esquemas.estadoPedido, req.body);
+      if (revisado.error) return res.status(400).json({ error: revisado.error });
+      const { estado } = revisado.datos;
       const actualizado = await Pedido.actualizarEstado(req.params.id, estado);
       if (!actualizado) return res.status(404).json({ error: "Pedido no encontrado" });
       await seguir(Number(req.params.id), estado);

@@ -102,7 +102,7 @@ una acción sin permisos responde **403**.
 - **Teléfono:** al pedir y al consultar el estado se exigen de 7 a 15 dígitos; puede llevar `+`, espacios o guiones.
 
 ## Pruebas
-`npm test` ejecuta 277 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
+`npm test` ejecuta 285 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
 inventario del obrador, aviso por Telegram, seguridad, límites de tasa, PWA y textos de la tienda). Usan una base de datos simulada en memoria, por lo que no necesitan
 MySQL. Las pruebas manuales sobre MySQL real están en `docs/PLAN_DE_PRUEBAS.md`.
 
@@ -188,6 +188,7 @@ Nunca borra, modifica ni rellena datos. Se puede ejecutar las veces que se quier
 - Los errores 500 responden un mensaje genérico y, si lo hay, el `codigo` del error de MySQL o de red
   (por ejemplo `ER_ACCESS_DENIED_ERROR` o `ETIMEDOUT`) para poder diagnosticar. El código no revela usuario, host
   ni SQL; el detalle completo va al log del servidor.
+- Validación de los datos de entrada con Zod: las reglas de pedidos, cuentas, sabores, carrito y eventos están en `src/validacion/esquemas.js`
 - Cabeceras de seguridad con helmet y una CSP estricta: sin scripts inline (el arranque está en `public/js/arranque.js`)
   y sin estilos inline salvo los atributos `style` de las brasas (`style-src-attr`).
 - Retención: los eventos de la medición de más de 180 días se borran al arrancar y cada 24 horas.
