@@ -1022,5 +1022,9 @@
   "Todavía no tienes un pedido anterior en este teléfono. Elige tus galletas en el menú.": "You don’t have a previous order on this phone yet. Pick your cookies from the menu.",
   "Los datos enviados no son válidos": "The data submitted is invalid",
   "precio_venta debe ser un número mayor que 0 y menor de 1.000.000": "sale_price must be a number greater than 0 and less than 1,000,000",
-  "cantidad_disponible debe ser un entero entre 0 y 9999, o vacío para no llevar inventario": "quantity_available must be an integer between 0 and 9999, or empty to indicate no inventory"
+  "cantidad_disponible debe ser un entero entre 0 y 9999, o vacío para no llevar inventario": "quantity_available must be an integer between 0 and 9999, or empty to indicate no inventory",
+  "Para entender cómo se usa la página registramos también datos anónimos, como qué sabores se consultan o se agregan al carrito, en qué idioma se ve la página, si se usa la app instalada o qué tan rápido carga la portada en tu dispositivo. Esos datos se asocian a un número de visita generado al azar y nunca a tu nombre ni a tu teléfono ni a tu ubicación, ya que lo que nos interesa es mejorar la tienda y no saber quién la visita.": "To understand how the site is used, we also collect anonymous data, such as which flavors are viewed or added to the cart, the language in which the site is viewed, whether the installed app is used, and how quickly the homepage loads on your device. This data is linked to a randomly generated visit ID and is never associated with your name, phone number, or location, since our goal is to improve the store—not to identify who visits it.",
+  "Velocidad real de la portada: todavía no hay visitas medidas.": "Real homepage speed: no visits measured yet.",
+  "sin datos": "no data",
+  "Velocidad real de la portada: carga rápida en el {0}% de {1} {2} (típica: {3} s) · respuesta rápida al tocar: {4} · sin saltos: {5}": "Real homepage speed: fast loading in {0}% of {1} {2} (typical: {3} s) · fast response to taps: {4} · no layout jumps: {5}"
 }
