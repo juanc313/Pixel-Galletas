@@ -102,7 +102,7 @@ una acción sin permisos responde **403**.
 - **Teléfono:** al pedir y al consultar el estado se exigen de 7 a 15 dígitos; puede llevar `+`, espacios o guiones.
 
 ## Pruebas
-`npm test` ejecuta 285 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
+`npm test` ejecuta 290 pruebas automáticas (API, lógica del frontend, pantalla de acceso, pedidos/carrito/WhatsApp,
 inventario del obrador, aviso por Telegram, seguridad, límites de tasa, PWA y textos de la tienda). Usan una base de datos simulada en memoria, por lo que no necesitan
 MySQL. Las pruebas manuales sobre MySQL real están en `docs/PLAN_DE_PRUEBAS.md`.
 
@@ -179,7 +179,7 @@ Nunca borra, modifica ni rellena datos. Se puede ejecutar las veces que se quier
 ## Seguridad aplicada y limitaciones conocidas
 - Contraseñas con hash bcrypt; consultas SQL parametrizadas; el texto del frontend se inserta con `textContent`.
 - El rol se verifica en la base de datos en cada petición protegida, no solo en el token.
-- Medición propia (analítica): eventos anónimos en la tabla `eventos`, sin cookies ni terceros. No se guarda IP,
+- Medición propia (analítica): eventos anónimos en la tabla `eventos`, sin cookies ni terceros. Incluye la velocidad real de la portada con web-vitals (`public/js/velocidad.js`: carga, respuesta y estabilidad). No se guarda IP,
   ni nombre, ni ningún dato que identifique a una persona; `visita` es un número al azar que el navegador guarda
   en `sessionStorage` y muere al cerrar la pestaña. El endpoint `POST /api/eventos` acepta solo tres eventos
   (`sabor_visto`, `carrito_agregar`, `checkout_iniciado`) y el resumen es solo del admin.

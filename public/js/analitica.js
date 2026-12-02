@@ -111,6 +111,19 @@ export class ResumenVista {
         : "";
     }
 
+    // Velocidad real de la portada (web-vitals): qué porcentaje de las visitas
+    // la tuvo rápida. Sin visitas medidas todavía, se dice tal cual.
+    const velocidad = resumen.velocidad;
+    const lineaVelocidad = this.$("resumen-velocidad");
+    if (lineaVelocidad) {
+      const { carga, respuesta, estabilidad } = velocidad || {};
+      lineaVelocidad.textContent = !velocidad
+        ? ""
+        : !carga.total
+          ? "Velocidad real de la portada: todavía no hay visitas medidas."
+          : `Velocidad real de la portada: carga rápida en el ${carga.porcentaje_bueno}% de ${carga.total} ${carga.total === 1 ? "visita" : "visitas"} (típica: ${String(carga.mediana_segundos ?? "?").replace(".", ",")} s) · respuesta rápida al tocar: ${respuesta.total ? respuesta.porcentaje_bueno + "%" : "sin datos"} · sin saltos: ${estabilidad.total ? estabilidad.porcentaje_bueno + "%" : "sin datos"}`;
+    }
+
     const lista = this.$("lista-analitica");
     lista.replaceChildren();
     if (!resumen.sabores.length) {

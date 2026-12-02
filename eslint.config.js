@@ -79,9 +79,9 @@ module.exports = [
     rules: { eqeqeq: "off" },
   },
 
-  // Empaquetado de Lit (scripts/lit-entrada.js): es un módulo import/export.
+  // Entradas de los empaquetados (Lit, web-vitals): son módulos import/export.
   {
-    files: ["scripts/lit-entrada.js"],
+    files: ["scripts/*-entrada.js"],
     languageOptions: { sourceType: "module" },
   },
 

@@ -13,9 +13,9 @@ and manages orders, products and users from an admin panel.
 |---|---|
 | Backend | Node.js, Express 5, REST API, Zod (request validation) |
 | Database | MySQL (Aiven in production), parameterized queries with `mysql2` |
-| Frontend | HTML, CSS and JavaScript modules, installable PWA. Web components with **Lit** (bundled once into `public/vendor/lit.js`, so the site has no build step) |
+| Frontend | HTML, CSS and JavaScript modules, installable PWA. Web components with **Lit** (bundled once into `public/vendor/lit.js`, so the site has no build step), real-user performance with **web-vitals** |
 | Auth & security | JWT, bcrypt, role checks in the database, `helmet` + strict CSP, rate limiting |
-| Testing & CI | Node.js test runner (285 tests), ESLint, Playwright browser tests with axe-core accessibility checks, Lighthouse CI (performance, accessibility, best practices, SEO), GitHub Actions, Postman collection |
+| Testing & CI | Node.js test runner (290 tests), ESLint, Playwright browser tests with axe-core accessibility checks, Lighthouse CI (performance, accessibility, best practices, SEO), GitHub Actions, Postman collection |
 | Hosting | Vercel (static site + serverless API) |
 
 ## Features
@@ -49,7 +49,7 @@ npm start                 # http://localhost:3000
 npm test
 ```
 
-Runs 285 automated tests with an in-memory fake database, so **no MySQL is needed**.
+Runs 290 automated tests with an in-memory fake database, so **no MySQL is needed**.
 They cover the API, authentication, orders and cart, stock, security (roles, tokens, SQL injection,
 price tampering), rate limits, the Telegram bot and the frontend logic.
 The same tests run on every push in GitHub Actions (`.github/workflows/ci.yml`).

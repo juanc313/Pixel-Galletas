@@ -394,9 +394,11 @@
       return nueva;
     } catch (e) { return null; }
   }
-  function medir(evento) {
+  // `cantidad` es opcional: la usa velocidad.js para mandar el valor medido.
+  function medir(evento, cantidad) {
     try {
       var cuerpo = { evento: evento };
+      if (cantidad) cuerpo.cantidad = cantidad;
       var visita = idVisita();
       if (visita) cuerpo.visita = visita;
       fetch("/api/eventos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true })

@@ -1,6 +1,6 @@
 {
   "name": "pixel-galletas-api",
-  "version": "1.19.3",
+  "version": "1.19.4",
   "description": "Aplicación web de Pixel Galletas: API REST (Node.js + Express + MySQL) y frontend en HTML, CSS y JavaScript.",
   "main": "server.js",
   "scripts": {
@@ -11,11 +11,12 @@
     "actualizar-base": "node scripts/actualizar-base.js",
     "inventario-bd": "node scripts/inventario-bd.js",
     "telegram-webhook": "node scripts/telegram-webhook.js",
-    "test": "node --test tests/api.test.js tests/frontend.test.js tests/acceso.test.js tests/pedidos.test.js tests/juego.test.js tests/telegram.test.js tests/telegram-botones.test.js tests/seguridad.test.js tests/seguridad-api.test.js tests/carrito-api.test.js tests/distancia.test.js tests/regresion-pedidos.test.js tests/limites.test.js tests/limites-compartidos.test.js tests/pwa.test.js tests/mensajes.test.js tests/arranque.test.js tests/respaldo.test.js tests/actualizar-base.test.js tests/pixelito.test.js tests/logros.test.js tests/sonidos.test.js tests/version.test.js tests/stats-sabores.test.js tests/sesion-vencida.test.js tests/datos-y-foto-pedido.test.js tests/detalles-auditoria.test.js tests/idioma.test.js tests/validacion.test.js",
+    "test": "node --test tests/api.test.js tests/frontend.test.js tests/acceso.test.js tests/pedidos.test.js tests/juego.test.js tests/telegram.test.js tests/telegram-botones.test.js tests/seguridad.test.js tests/seguridad-api.test.js tests/carrito-api.test.js tests/distancia.test.js tests/regresion-pedidos.test.js tests/limites.test.js tests/limites-compartidos.test.js tests/pwa.test.js tests/mensajes.test.js tests/arranque.test.js tests/respaldo.test.js tests/actualizar-base.test.js tests/pixelito.test.js tests/logros.test.js tests/sonidos.test.js tests/version.test.js tests/stats-sabores.test.js tests/sesion-vencida.test.js tests/datos-y-foto-pedido.test.js tests/detalles-auditoria.test.js tests/idioma.test.js tests/validacion.test.js tests/velocidad.test.js",
     "api:pruebas": "node scripts/servidor-pruebas-api.js",
     "traducir": "node scripts/traducir.js",
     "test:e2e": "playwright test",
     "vendor:lit": "esbuild scripts/lit-entrada.js --bundle --format=esm --minify --legal-comments=eof --outfile=public/vendor/lit.js",
+    "vendor:web-vitals": "esbuild scripts/web-vitals-entrada.js --bundle --format=esm --minify --legal-comments=eof \"--banner:js=/*! web-vitals 5.3.0 · Google LLC · Apache-2.0 · https://github.com/GoogleChrome/web-vitals */\" --outfile=public/vendor/web-vitals.js",
     "test:lighthouse": "lhci autorun",
     "lint": "eslint ."
   },
@@ -42,6 +43,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
-    "lit": "^3.3.3"
+    "lit": "^3.3.3",
+    "web-vitals": "^5.3.0"
   }
 }

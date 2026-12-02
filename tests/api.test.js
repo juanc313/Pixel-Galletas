@@ -514,3 +514,28 @@ test("Medición: cuenta instalaciones de la app y visitas que llegan desde ella"
   assert.equal(datos.app.instalaciones - antes.instalaciones, 1);
   assert.equal(datos.app.visitas_desde_la_app - antes.visitas_desde_la_app, 2, "la misma visita cuenta una vez");
 });
+
+// ---------- 1.19.4: velocidad real de la portada (web-vitals) ----------
+test("Medición: resume la velocidad real de la portada (notas, % bueno y medianas)", async () => {
+  const antes = (await llamar("GET", "/api/eventos/resumen", null, tokAdmin)).datos.velocidad;
+  assert.ok(antes, "el resumen trae la velocidad");
+  const envios = [
+    { evento: "vital_lcp_bueno", cantidad: 18, visita: "velA1b2c3d4e5" },
+    { evento: "vital_lcp_bueno", cantidad: 22, visita: "velB1b2c3d4e5" },
+    { evento: "vital_lcp_malo", cantidad: 52, visita: "velC1b2c3d4e5" },
+    { evento: "vital_inp_mejorable", cantidad: 30, visita: "velA1b2c3d4e5" },
+    { evento: "vital_cls_bueno", visita: "velA1b2c3d4e5" },
+  ];
+  for (const cuerpo of envios) assert.equal((await llamar("POST", "/api/eventos", cuerpo)).estado, 201, cuerpo.evento);
+  const { velocidad } = (await llamar("GET", "/api/eventos/resumen", null, tokAdmin)).datos;
+  assert.equal(velocidad.carga.total - antes.carga.total, 3);
+  assert.equal(velocidad.carga.bueno - antes.carga.bueno, 2);
+  assert.equal(velocidad.carga.malo - antes.carga.malo, 1);
+  if (antes.carga.total === 0) {
+    assert.equal(velocidad.carga.porcentaje_bueno, 67);
+    assert.equal(velocidad.carga.mediana_segundos, 2.2, "mediana de 1,8 · 2,2 · 5,2 s");
+    assert.equal(velocidad.respuesta.mediana_ms, 300);
+    assert.equal(velocidad.estabilidad.porcentaje_bueno, 100);
+  }
+  assert.equal((await llamar("POST", "/api/eventos", { evento: "vital_lcp_excelente" })).estado, 400, "solo las notas de la lista");
+});

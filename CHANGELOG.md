@@ -6,6 +6,29 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.4 · Parche «Cronómetro de carrera»
+*1 de diciembre de 2026*
+
+- **Velocidad real de la portada con web-vitals (Google):** Lighthouse mide
+  un celular simulado; ahora la portada también mide, en el celular o
+  computador de cada visitante, tres cosas:
+  - **carga:** cuánto tarda en verse lo principal (bueno: 2,5 s o menos);
+  - **respuesta:** cuánto tarda en reaccionar al tocar algo (bueno: 200 ms
+    o menos);
+  - **estabilidad:** cuánto salta la página al cargar.
+- **En el panel**, en la medición, aparece una línea nueva: «Velocidad real
+  de la portada», con el porcentaje de visitas que la tuvieron rápida y la
+  carga típica en segundos. Con unas semanas de datos sabremos si de verdad
+  hace falta acelerar la portada.
+- **Misma privacidad de siempre:** anónimo, sin cookies y guardado en la base
+  propia (los eventos `vital_…` de la medición). Como mucho tres eventos por
+  visita, y solo en la portada.
+- **Sin paso de compilación:** web-vitals se empaqueta una vez en
+  `public/vendor/web-vitals.js` (5 KB, unos 2 KB comprimido) con
+  `npm run vendor:web-vitals`, como Lit.
+- **5 pruebas nuevas** (`tests/velocidad.test.js` y la del resumen en
+  `tests/api.test.js`).
+
 ## 1.19.3 · Parche «Ojo de halcón»
 *1 de diciembre de 2026*
 
