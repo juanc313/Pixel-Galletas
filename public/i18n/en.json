@@ -1019,5 +1019,8 @@
   "visitas llegaron": "visits came",
   "App: {0} {1} · {2} {3} desde la app instalada": "App: {0} {1} · {2} {3} from the installed app",
   "Ya tienes galletas en el carrito: revisa tu pedido.": "You already have cookies in your cart: check your order.",
-  "Todavía no tienes un pedido anterior en este teléfono. Elige tus galletas en el menú.": "You don’t have a previous order on this phone yet. Pick your cookies from the menu."
+  "Todavía no tienes un pedido anterior en este teléfono. Elige tus galletas en el menú.": "You don’t have a previous order on this phone yet. Pick your cookies from the menu.",
+  "Los datos enviados no son válidos": "The data submitted is invalid",
+  "precio_venta debe ser un número mayor que 0 y menor de 1.000.000": "sale_price must be a number greater than 0 and less than 1,000,000",
+  "cantidad_disponible debe ser un entero entre 0 y 9999, o vacío para no llevar inventario": "quantity_available must be an integer between 0 and 9999, or empty to indicate no inventory"
 }
