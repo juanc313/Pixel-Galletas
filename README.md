@@ -4,7 +4,7 @@ Online ordering web app for **Pixel Galletas**, a small handmade cookie business
 Customers browse the catalog, build a cart and place an order; the shop owner gets a Telegram alert
 and manages orders, products and users from an admin panel.
 
-**Live site:** https://pixel-galletas.vercel.app
+**Live site:** https://www.pixelgalletas.com
 &nbsp;·&nbsp; Spanish documentation: [README.es.md](README.es.md)
 
 ## Tech stack

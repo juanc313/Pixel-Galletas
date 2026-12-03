@@ -278,10 +278,10 @@ test("Inglés: el mensaje del pedido sale en inglés con los mismos datos y prec
   const espanol = textoPedido(p);
   assert.match(espanol, /¡Nuevo pedido Pixel Galletas!/, "sin idioma.js sigue en español");
   await enInglesDurante(() => {
-    const texto = textoPedido(p, "https://pixel-galletas.vercel.app/s/monster.html");
+    const texto = textoPedido(p, "https://www.pixelgalletas.com/s/monster.html");
     for (const parte of ["*New Pixel Galletas order!* #7", "*Customer:* Laura", "*Phone:* 3001234567",
       "*Delivery:* Pick up at La Estrella Shopping Center — free", "• 2 × Pixel Monster — $16,000 COP",
-      "*Total:* $16,000 COP", "*Notes:* sin nueces", "Photo: https://pixel-galletas.vercel.app/s/monster.html"]) {
+      "*Total:* $16,000 COP", "*Notes:* sin nueces", "Photo: https://www.pixelgalletas.com/s/monster.html"]) {
       assert.ok(texto.includes(parte), parte);
     }
     assert.doesNotMatch(texto, /Cliente|Teléfono|Entrega|gratis/);

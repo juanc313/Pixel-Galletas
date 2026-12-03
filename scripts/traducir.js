@@ -347,7 +347,7 @@ function juntarMensajesServidor(motor, salida, carpeta = path.join(RAIZ, "src"))
 // así el script no necesita la base de datos ni sus contraseñas. Los nombres
 // («Pixel Monster») son de marca y se quedan igual; solo se traducen las
 // descripciones. Si se agrega un sabor, basta con volver a correr el script.
-const API_SABORES = "https://pixel-galletas.vercel.app/api/productos";
+const API_SABORES = "https://www.pixelgalletas.com/api/productos";
 
 function descripcionesDeSabores(respuesta, motor) {
   const lista = Array.isArray(respuesta) ? respuesta : (respuesta && (respuesta.productos || respuesta.data)) || [];

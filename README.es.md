@@ -119,7 +119,7 @@ descuente nada (ni al guardar ni al cancelar).
 
 ## Despliegue actual: Vercel + Aiven
 
-La tienda está publicada en Vercel (https://pixel-galletas.vercel.app) y la base de datos es un MySQL de Aiven.
+La tienda está publicada en Vercel (https://www.pixelgalletas.com) y la base de datos es un MySQL de Aiven.
 Vercel sirve `public/` directamente, y `api/index.js` atiende `/api/*` y `/sitemap.xml` como función
 (`vercel.json`). `.vercelignore` deja fuera del sitio publicado lo que no debe salir: secretos, pruebas,
 documentación y la herramienta interna de fotos (`public/_fotos-dyme.html` y `public/img/_dyme/`).

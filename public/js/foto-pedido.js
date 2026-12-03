@@ -153,7 +153,7 @@ export async function dibujarFotoPedido(pedido, { doc = globalThis.document } = 
   ctx.fillStyle = COLORES.suave;
   ctx.font = letraTexto(30, 500);
   ctx.textAlign = "right";
-  ctx.fillText("pixel-galletas.vercel.app", ANCHO - MARGEN, yPie + 56);
+  ctx.fillText("pixelgalletas.com", ANCHO - MARGEN, yPie + 56);
   ctx.textAlign = "left";
 
   return new Promise((resolver) => lienzo.toBlob((b) => resolver(b), "image/jpeg", 0.86));

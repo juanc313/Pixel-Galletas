@@ -4,7 +4,7 @@ name: Recordatorios de Pixelito
 # los hay, Pixelito escribe por Telegram. El horario (7:00 a 21:00 de Colombia)
 # y las horas de espera los decide el servidor, no este archivo.
 # Necesita dos secretos del repositorio (Settings → Secrets → Actions):
-#   SITIO_URL    la dirección pública, p. ej. https://pixel-galletas.vercel.app
+#   SITIO_URL    la dirección pública, p. ej. https://www.pixelgalletas.com
 #   CRON_SECRET  el mismo valor que tiene Vercel
 on:
   schedule:

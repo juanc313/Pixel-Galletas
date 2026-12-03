@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://pixel-galletas.vercel.app/sitemap.xml
+Sitemap: https://www.pixelgalletas.com/sitemap.xml

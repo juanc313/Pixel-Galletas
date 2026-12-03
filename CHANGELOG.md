@@ -6,6 +6,22 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.6 · Parche «Dirección propia»
+*3 de diciembre de 2026*
+
+- **Pixel Galletas ya tiene su dominio: www.pixelgalletas.com.** La versión
+  sin «www» lleva sola a la principal.
+- **El sitio se presenta con su nombre nuevo:** la dirección oficial para
+  Google (`canonical`), los datos que salen al compartir un enlace por
+  WhatsApp o redes, el mapa del sitio en `robots.txt`, las páginas de cada
+  sabor (`/s/…`) y el pie de la imagen del pedido ahora dicen
+  pixelgalletas.com.
+- **La dirección vieja (pixel-galletas.vercel.app) sigue funcionando** por
+  ahora: el aviso de pedidos por Telegram y la app instalada por algunos
+  clientes todavía la usan. Se redirigirá más adelante.
+- **Para el cliente:** el mismo sitio, con una dirección más fácil de
+  recordar.
+
 ## 1.19.5 · Parche «Lupa de detective»
 *2 de diciembre de 2026*
 

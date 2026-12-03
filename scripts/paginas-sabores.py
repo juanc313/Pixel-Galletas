@@ -19,7 +19,7 @@ import html
 import os
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITIO = "https://pixel-galletas.vercel.app"
+SITIO = "https://www.pixelgalletas.com"
 FONDO = (255, 246, 229)  # crema de la marca
 
 SABORES = {

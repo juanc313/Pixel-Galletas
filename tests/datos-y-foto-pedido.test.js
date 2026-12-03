@@ -142,7 +142,7 @@ test("El envío del pedido no usa la hoja de compartir del sistema", () => {
 test("urlFotoDePedido: página del primer sabor con foto; nada si no hay foto u origen", async () => {
   const { urlFotoDePedido } = await import("../public/js/pedidos.js");
   const pedido = { detalles: [{ nombre: "Sabor Nuevo del Admin" }, { nombre: "Pixel Red Velvet" }, { nombre: "Pixel Monster" }] };
-  assert.equal(urlFotoDePedido(pedido, "https://pixel-galletas.vercel.app/"), "https://pixel-galletas.vercel.app/s/red-velvet.html");
+  assert.equal(urlFotoDePedido(pedido, "https://www.pixelgalletas.com/"), "https://www.pixelgalletas.com/s/red-velvet.html");
   assert.equal(urlFotoDePedido({ detalles: [{ nombre: "Sabor Nuevo" }] }, "https://x.app"), null);
   assert.equal(urlFotoDePedido(pedido, undefined), null);
   assert.equal(urlFotoDePedido(pedido, "file://C:/x"), null);
@@ -151,7 +151,7 @@ test("urlFotoDePedido: página del primer sabor con foto; nada si no hay foto u 
 test("textoPedido: con urlFoto agrega la línea «Foto:» (sin ella, igual que antes)", async () => {
   const { textoPedido, Pedido } = await import("../public/js/pedidos.js");
   const p = new Pedido({ id: 7, cliente_nombre: "Laura", cliente_telefono: "3001234567", entrega: "recoger", envio: 0, total: "8000", descuento: "0", detalles: [{ nombre_sabor: "Pixel Monster", precio_unitario: "8000", cantidad: 1 }] });
-  assert.match(textoPedido(p, "https://pixel-galletas.vercel.app/s/monster.html"), /\nFoto: https:\/\/pixel-galletas\.vercel\.app\/s\/monster\.html\n/);
+  assert.match(textoPedido(p, "https://www.pixelgalletas.com/s/monster.html"), /\nFoto: https:\/\/www\.pixelgalletas\.com\/s\/monster\.html\n/);
   assert.doesNotMatch(textoPedido(p), /Foto:/);
 });
 
