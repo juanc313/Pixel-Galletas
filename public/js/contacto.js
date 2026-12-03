@@ -21,6 +21,8 @@ export function enlazarContacto(doc = document) {
   poner("link-whatsapp-fijo-barra", urlWhatsApp(mensaje));
   poner("link-instagram", CONTACTO.instagramUrl, `@${CONTACTO.instagram}`);
   poner("link-ubicacion", CONTACTO.ubicacionUrl, CONTACTO.ubicacion.split(",")[0]);
+  // Reseñas en el Perfil de Negocio de Google.
+  poner("link-opiniones", CONTACTO.opinionesUrl);
   // Enlaces del pie de página (mismos datos, otro lugar de la página).
   poner("link-whatsapp-pie", urlWhatsApp(mensaje));
   poner("link-instagram-pie", CONTACTO.instagramUrl);

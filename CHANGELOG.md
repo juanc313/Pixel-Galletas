@@ -6,6 +6,19 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.7 · Parche «Libro de visitas»
+*3 de diciembre de 2026*
+
+- **Nuevo en Contacto: «Déjanos tu opinión en Google»,** con una estrella
+  amarilla. Lleva directo al formulario de reseñas del Perfil de Negocio de
+  Pixel Galletas en Google.
+- **El enlace vive en un solo lugar** (`public/js/config.js`, junto al
+  WhatsApp y el Instagram), y una prueba revisa que la línea de Contacto lo
+  use y que siga siendo un enlace de reseñas de Google.
+- **También en inglés:** «Leave us a review on Google».
+- **Para el cliente:** si le gustaron las galletas, contarlo le toma un clic,
+  y sus estrellas ayudan a que más gente de Cúcuta encuentre el stand.
+
 ## 1.19.6 · Parche «Dirección propia»
 *3 de diciembre de 2026*
 

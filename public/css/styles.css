@@ -1527,10 +1527,12 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .contacto-lista .icono-wa { color: #25D366; }
 .contacto-lista .icono-ig { color: #E4405F; }
 .contacto-lista .icono-ubi { color: var(--masa-texto); }
+.contacto-lista .icono-opinion { color: #FBBC05; }
 .contacto-lista li:hover .icono { transform: translateY(-3px); background: var(--pantalla-alta); }
 .contacto-lista li:hover .icono-wa { background: rgba(37, 211, 102, .16); }
 .contacto-lista li:hover .icono-ig { background: rgba(228, 64, 95, .16); }
 .contacto-lista li:hover .icono-ubi { background: rgba(245, 144, 47, .16); }
+.contacto-lista li:hover .icono-opinion { background: rgba(251, 188, 5, .16); }
 .contacto-lista strong { font-family: var(--titulos); font-weight: 700; }
 .contacto-lista a { font-weight: 500; }
 .contacto-lista a:hover { color: var(--masa-texto); }

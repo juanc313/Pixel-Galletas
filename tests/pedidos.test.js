@@ -278,6 +278,9 @@ test("Contacto: enlaza WhatsApp, Instagram y ubicación del DYME", async () => {
   assert.equal(elementos["link-instagram"].textContent, "@pixel_galletas");
   assert.ok(elementos["link-ubicacion"].href.includes("maps"));
   assert.ok(elementos["link-ubicacion"].textContent.includes("La Estrella"));
+  // Reseñas: lleva al formulario de opiniones del Perfil de Negocio de Google.
+  assert.equal(elementos["link-opiniones"].href, CONTACTO.opinionesUrl);
+  assert.match(CONTACTO.opinionesUrl, /^https:\/\/g\.page\/r\/[\w-]+\/review$/);
 });
 
 // ---------- Descuentos por volumen ----------
