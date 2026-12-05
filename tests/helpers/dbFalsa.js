@@ -9,7 +9,7 @@ function instalarDbFalsa() {
   const pool = {
     async query(sql, p = []) {
       if (sql.startsWith("SELECT * FROM usuarios WHERE correo")) return [usuarios.filter((u) => u.correo === p[0])];
-      if (sql.startsWith("INSERT INTO usuarios")) { usuarios.push({ id: uid, nombre: p[0], correo: p[1], contrasena: p[2], rol: p[3], creado_en: new Date() }); return [{ insertId: uid++ }]; }
+      if (sql.startsWith("INSERT INTO usuarios")) { if (usuarios.some((x) => x.correo === p[1])) throw duplicado(); usuarios.push({ id: uid, nombre: p[0], correo: p[1], contrasena: p[2], rol: p[3], creado_en: new Date() }); return [{ insertId: uid++ }]; }
       if (sql.startsWith("SELECT id, nombre, correo, rol, creado_en FROM usuarios WHERE id")) return [usuarios.filter((u) => u.id == p[0]).map(sinClave)];
       if (sql.startsWith("SELECT id, nombre, correo, rol, creado_en FROM usuarios ORDER")) return [usuarios.map(sinClave)];
       if (sql.startsWith("UPDATE usuarios")) { if (p[1] != null && usuarios.some((x) => x.correo === p[1] && x.id != p[3])) throw duplicado(); const u = usuarios.find((x) => x.id == p[3]); if (u) { u.nombre = p[0] ?? u.nombre; u.correo = p[1] ?? u.correo; u.rol = p[2] ?? u.rol; } return [{}]; }

@@ -9,6 +9,7 @@ const { rateLimit } = require("express-rate-limit");
 //   LIMITE_REGISTRO_MAX   altas por ventana              (defecto 5)
 //   LIMITE_PEDIDOS_MAX    pedidos creados por ventana    (defecto 20)
 //   LIMITE_ESTADO_MAX     consultas de estado por ventana(defecto 30)
+//   LIMITE_EVENTOS_MAX    eventos de medición por ventana(defecto 120)
 //   LIMITE_API_MAX        peticiones a /api por ventana  (defecto 300)
 
 const entero = (clave, defecto) => {
@@ -71,7 +72,16 @@ module.exports = {
     15 * 60 * 1000,
     "estado"
   ),
-  // Red de seguridad para todo lo demás de la API (incluye la medición).
+  // Medición propia: es pública, y cada evento es una fila nueva en la base.
+  // Una visita normal manda unas pocas decenas; con su propio tope, un
+  // programa que mande eventos sin parar no llena la tabla.
+  limiteEventos: fabrica(
+    { clave: "LIMITE_EVENTOS_MAX", valor: 120 },
+    "Demasiados datos de medición desde esta conexión. Espera unos minutos.",
+    15 * 60 * 1000,
+    "eventos"
+  ),
+  // Red de seguridad para todo lo demás de la API.
   limiteApi: fabrica(
     { clave: "LIMITE_API_MAX", valor: 300 },
     "Demasiadas peticiones desde esta conexión. Espera un momento.",

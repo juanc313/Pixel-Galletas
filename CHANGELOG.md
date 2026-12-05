@@ -6,6 +6,28 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.8 · Parche «Inspección del castillo»
+*3 de diciembre de 2026*
+
+Arreglos de una auditoría completa del proyecto (con el plugin ponytail).
+Cada uno tiene primero una prueba que demostró el problema fallando, y solo
+después el arreglo.
+
+- **La medición tiene su propio límite:** 120 datos cada 15 minutos por
+  conexión, guardado en MySQL en Vercel como el login y los pedidos. Antes
+  solo la frenaba el límite general, que en Vercel vive en la memoria de cada
+  servidor; un programa insistente podía llenar la tabla de eventos y volver
+  lento el resumen del panel. Una visita normal manda muchos menos.
+- **Registrarse con doble clic ya no da «Error interno»:** las dos peticiones
+  llegaban juntas y la segunda chocaba con el correo único. Ahora responde
+  «Ya existe un usuario con ese correo».
+- **Una sola función compara los secretos del reloj automático:** la purga
+  de la medición tenía su propia copia; ahora usa la de `src/util/secreto.js`.
+- **El inicio de sesión arranca más rápido:** la contraseña de referencia
+  (la que evita que se note qué correos tienen cuenta) ya viene calculada en
+  vez de calcularse en cada servidor nuevo (unos 114 ms medidos en local).
+- **4 pruebas nuevas** (294 en total).
+
 ## 1.19.7 · Parche «Libro de visitas»
 *3 de diciembre de 2026*
 

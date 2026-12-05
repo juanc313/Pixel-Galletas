@@ -45,6 +45,15 @@ test("Registro: crea un cliente aunque se envíe rol=admin", async () => {
   tokCliente = await entrar("ana@x.com", "secreto1");
 });
 
+// Auditoría 1.19.8: con doble clic llegan dos registros casi juntos; los dos
+// pasan la revisión del correo y el segundo choca con la clave UNIQUE.
+test("Registro: dos registros simultáneos con el mismo correo dan 201 y 409, nunca 500", async () => {
+  const datos = { nombre: "Doble", correo: "doble-clic@x.com", contrasena: "secreta123" };
+  const respuestas = await Promise.all([llamar("POST", "/api/usuarios/registro", datos), llamar("POST", "/api/usuarios/registro", datos)]);
+  assert.deepEqual(respuestas.map((r) => r.estado).sort(), [201, 409]);
+  assert.equal(respuestas.find((r) => r.estado === 409).datos.error, "Ya existe un usuario con ese correo");
+});
+
 test("Registro: rechaza contraseña corta (400) y correo repetido (409)", async () => {
   assert.equal((await llamar("POST", "/api/usuarios/registro", { nombre: "B", correo: "b@x.com", contrasena: "123" })).estado, 400);
   assert.equal((await llamar("POST", "/api/usuarios/registro", { nombre: "Ana", correo: "ana@x.com", contrasena: "otraclave" })).estado, 409);

@@ -6,7 +6,9 @@ const { validar, esquemas } = require("../validacion/esquemas");
 
 // Hash de referencia: si el correo no existe, se compara igual contra este hash
 // para que la respuesta tarde lo mismo y no se pueda averiguar qué cuentas existen.
-const HASH_REFERENCIA = bcrypt.hashSync("referencia-tiempos-login", 10);
+// Es texto fijo (bcrypt de "referencia-tiempos-login", costo 10, igual que las
+// contraseñas reales): calcularlo al arrancar costaba ~114 ms por servidor nuevo.
+const HASH_REFERENCIA = "$2b$10$xn4U8W3bF5UAEneegRSZEuSeWiI3gfBSlnl8UybCD6DyYZEvMzncW";
 
 class UsuarioController {
   static async registrar(req, res) {
@@ -22,6 +24,9 @@ class UsuarioController {
       const nuevoUsuario = await Usuario.crear({ nombre, correo, contrasenaHasheada });
       return res.status(201).json(nuevoUsuario);
     } catch (error) {
+      // Doble clic: dos registros iguales pasan la revisión de arriba a la vez
+      // y el segundo choca con el correo único de la base.
+      if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ error: "Ya existe un usuario con ese correo" });
       return errorInterno(res, "Error al registrar usuario", error);
     }
   }

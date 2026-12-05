@@ -48,3 +48,15 @@ test("Límites: crear pedidos se corta al pasar el tope", async () => {
 test("Límites: agotar el cupo de pedidos no bloquea la consulta de estado", async () => {
   assert.equal(await llamar("POST", "/api/pedidos/estado", {}), 400);
 });
+
+// Auditoría 1.19.8: la medición es pública y antes solo la frenaba el límite
+// general, que en Vercel vive en la memoria de cada servidor. Ahora tiene su
+// propio tope (guardado en MySQL en Vercel, como el login y los pedidos).
+test("Límites: la medición (POST /api/eventos) tiene su propio tope de 120", async () => {
+  for (let i = 1; i <= 120; i++) {
+    assert.equal(await llamar("POST", "/api/eventos", {}), 400, `evento ${i}`);
+  }
+  const r = await fetch(base + "/api/eventos", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  assert.equal(r.status, 429);
+  assert.match((await r.json()).error, /medición/);
+});

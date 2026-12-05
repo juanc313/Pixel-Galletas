@@ -6,14 +6,8 @@ const Producto = require("../models/Producto");
 // src/validacion/esquemas.js: lo que no sirve se guarda como null.
 const { validar, esquemas } = require("../validacion/esquemas");
 
-// Compara el secreto del cron en tiempo constante: una comparación normal
-// filtra, por tiempos de respuesta, cuántos caracteres del secreto son correctos.
-const crypto = require("crypto");
-function secretoCoincide(cabecera, secreto) {
-  const esperado = Buffer.from(`Bearer ${secreto}`);
-  const recibido = Buffer.from(String(cabecera ?? ""));
-  return recibido.length === esperado.length && crypto.timingSafeEqual(recibido, esperado);
-}
+// El secreto del cron se compara en tiempo constante (src/util/secreto.js).
+const { secretoIgual } = require("../util/secreto");
 
 class EventoController {
   // Registrar un evento es público (el sitio mide sin pedir cuenta) y nunca
@@ -41,7 +35,7 @@ class EventoController {
   // server.js). Solo responde con el secreto CRON_SECRET: sin él, no existe.
   static async purgarAntiguos(req, res) {
     const secreto = process.env.CRON_SECRET;
-    if (!secreto || !secretoCoincide(req.headers.authorization, secreto)) {
+    if (!secreto || !secretoIgual(req.headers.authorization, `Bearer ${secreto}`)) {
       return res.status(404).json({ error: "Ruta no encontrada" });
     }
     try {

@@ -129,3 +129,24 @@ test("Barra: el contador de las páginas sueltas suma las galletas guardadas", a
   assert.equal(contarCarrito(null), 0);
   assert.equal(contarCarrito("no es json"), 0);
 });
+
+// Auditoría 1.19.8 (ponytail). El secreto del cron se compara con UNA sola
+// función (src/util/secreto.js): antes la medición tenía su propia copia.
+test("Secretos: la purga de la medición usa secretoIgual, sin copia propia", () => {
+  const js = leer("src/controllers/eventoController.js");
+  assert.match(js, /require\("\.\.\/util\/secreto"\)/);
+  assert.doesNotMatch(js, /timingSafeEqual/);
+});
+
+// El hash de referencia del login (para que no se note qué correos existen)
+// era un bcrypt calculado al arrancar: unos 114 ms en cada servidor nuevo.
+// Ahora es texto fijo, con el mismo costo (10) que las contraseñas reales.
+test("Login: el hash de referencia es fijo y de costo 10, no se calcula al arrancar", () => {
+  const bcrypt = require("bcryptjs");
+  const js = leer("src/controllers/usuarioController.js");
+  assert.doesNotMatch(js, /hashSync/);
+  const hash = js.match(/HASH_REFERENCIA = "([^"]+)"/)?.[1];
+  assert.ok(hash, "falta HASH_REFERENCIA como texto");
+  assert.equal(bcrypt.getRounds(hash), 10);
+});
+
