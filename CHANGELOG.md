@@ -6,6 +6,44 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.9 · Parche «Modo retrocompatible»
+*5 de diciembre de 2026*
+
+Reportado: en el celular de un familiar la página se descuadraba y
+algunas cosas no estaban en su lugar. Se probó en pantallas de 280 a 1366 px y
+con la letra del sistema agrandada, y se revisó qué partes del código no
+entienden los navegadores de hace unos años. Piso acordado: Chrome 106
+(Android 5 en adelante) y Safari 15 (iPhone 6s en adelante).
+
+- **Los botones flotantes ya no tapan la pantalla:** con la letra del
+  sistema agrandada (muy común en celulares de adultos mayores), WhatsApp,
+  Pixelito, el globo, el tema y la música crecían con la letra y cubrían media
+  pantalla en un celular de 320 px. En celular ahora tienen medida fija.
+- **Letra grande sin desbordes:** con la letra al 150 %, en celulares de 320
+  a 412 px, títulos, preguntas y botones se salían por el borde y quedaban
+  cortados. Los títulos pixelados tienen un tope según el ancho de la pantalla
+  (la palabra más larga cabe entera) y, si algo no cabe, se parte en la línea
+  siguiente en vez de salirse.
+- **La página ya no se mueve de lado** en Safari 15 y Chrome viejos (no
+  conocían `overflow-x: clip`; ahora tienen `hidden` de respaldo).
+- **Las tarjetas de sabores conservan su fondo** en navegadores sin
+  `color-mix`, y las ventanas de Pixelito, idiomas y logros su alto en los que
+  no conocen `dvh`.
+- **Los textos de las tarjetas caben** en navegadores sin consultas de
+  contenedor (`cqi`): tienen un respaldo medido contra el ancho de la pantalla.
+- **Reglas que Safari 15 ignoraba enteras:** cuatro listas de selectores
+  mezclaban `:has()` o `:focus-visible` con selectores normales, y Safari
+  15.0-15.3 descartaba la lista completa (por ejemplo, el contraste de letras
+  sobre naranja en el tema claro). Ahora van separadas.
+- **Safari 15.0-15.3 sin errores:** los logros y la barra de descuentos usaban
+  `.at()`, que ahí no existe y rompía el módulo; el visor y la lista de logros
+  se pintaban abiertos al final de la página porque ese Safari no conoce
+  `<dialog>`. La medición de velocidad no corre ahí, en vez de dar errores.
+- **9 pruebas nuevas:** 6 que revisan el código (300 en total) y 3 en
+  navegador real que abren 6 páginas a 320 px con letra normal y al 150 % y
+  miden los botones flotantes. Las que miden la letra grande y el código
+  fallaban con la versión anterior.
+
 ## 1.19.8 · Parche «Inspección del castillo»
 *3 de diciembre de 2026*
 

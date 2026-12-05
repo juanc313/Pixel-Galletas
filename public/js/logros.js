@@ -6,12 +6,15 @@ import { comboDe, DESCUENTOS } from "./pedidos.js";
 import { escucharGlobal } from "./registro-global.js";
 import { sonar } from "./sonidos.js";
 
+// [length - 1] y no el método «at»: Safari 15.0-15.3 no lo tiene y rompía todo el módulo.
+const NIVEL_MAX = DESCUENTOS[DESCUENTOS.length - 1];
+
 export const LOGROS = [
   { id: "primera-galleta", icono: "🍪", nombre: "Primer mordisco", detalle: "Agregaste tu primera galleta al carrito." },
   { id: "primer-pedido", icono: "📜", nombre: "Misión aceptada", detalle: "Hiciste tu primer pedido." },
   { id: "combo", icono: "🎁", nombre: "¡Combo!", detalle: "Armaste un combo Special Edition." },
   { id: "descuento", icono: "⚡", nombre: "Power-up", detalle: `Llegaste al primer descuento con ${DESCUENTOS[0].desde} galletas.` },
-  { id: "nivel-max", icono: "👑", nombre: "Nivel máximo", detalle: `Llegaste al ${DESCUENTOS.at(-1).porcentaje}% de descuento con ${DESCUENTOS.at(-1).desde} galletas.` },
+  { id: "nivel-max", icono: "👑", nombre: "Nivel máximo", detalle: `Llegaste al ${NIVEL_MAX.porcentaje}% de descuento con ${NIVEL_MAX.desde} galletas.` },
   { id: "coleccionista", icono: "🌈", nombre: "Coleccionista", detalle: "Pediste 5 sabores distintos." },
   { id: "cliente-fiel", icono: "💜", nombre: "Jugador fiel", detalle: "Hiciste 3 pedidos." },
   { id: "charla", icono: "💬", nombre: "Amigo de Pixelito", detalle: "Conversaste con Pixelito." },
@@ -28,7 +31,7 @@ export function logrosDelCarrito(items) {
   if (comboDe(items)) ids.push("combo");
   else {
     if (unidades >= DESCUENTOS[0].desde) ids.push("descuento");
-    if (unidades >= DESCUENTOS.at(-1).desde) ids.push("nivel-max");
+    if (unidades >= NIVEL_MAX.desde) ids.push("nivel-max");
   }
   return ids;
 }
@@ -139,12 +142,12 @@ function crearDialogo() {
   const cerrar = el("button", "logros-cerrar", "×");
   cerrar.type = "button";
   cerrar.setAttribute("aria-label", "Cerrar mis logros");
-  cerrar.addEventListener("click", () => dialogo.close());
+  cerrar.addEventListener("click", cerrarDialogo);
   cabeza.append(titulo, cerrar);
   dialogo.append(cabeza, el("p", "logros-cuenta"), el("ul", "logros-lista"),
     el("p", "logros-nota", "Tus logros se guardan en este dispositivo."));
   // Tocar fuera de la caja también cierra.
-  dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
+  dialogo.addEventListener("click", (e) => { if (e.target === dialogo) cerrarDialogo(); });
   document.body.append(dialogo);
 }
 
@@ -168,7 +171,15 @@ function pintarLista() {
 export function abrirLogros() {
   if (!dialogo) crearDialogo();
   pintarLista();
-  if (!dialogo.open) dialogo.showModal();
+  if (dialogo.hasAttribute("open")) return;
+  // shortcut: sin <dialog> (Safari 15.0-15.3) se abre como capa simple, sin atrapar el foco.
+  if (typeof dialogo.showModal === "function") dialogo.showModal();
+  else dialogo.setAttribute("open", "");
+}
+
+function cerrarDialogo() {
+  if (typeof dialogo.close === "function") dialogo.close();
+  else dialogo.removeAttribute("open");
 }
 
 // ---------- Qué desbloquea cada cosa ----------

@@ -40,7 +40,9 @@ function enviar(metrica) {
 // solo con conexión. Una sola vez por carga: navegacion.js vuelve a ejecutar
 // los módulos al cambiar de página sin recargar, y web-vitals mide la carga
 // inicial; medir dos veces duplicaría los eventos.
-if (location.pathname === "/" && navigator.onLine !== false && !window.pixelVelocidadMedida) {
+// web-vitals usa el método «at»: en navegadores sin él (Safari 15.0-15.3) no se mide, en vez de dar errores.
+if (location.pathname === "/" && navigator.onLine !== false && !window.pixelVelocidadMedida
+  && typeof Array.prototype.at === "function") {
   window.pixelVelocidadMedida = true;
   onLCP(enviar);
   // Por defecto solo cuenta toques que tardan 40 ms o más; con 16 entran

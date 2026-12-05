@@ -929,7 +929,7 @@ class PedidoVista {
       corredor.style.left = `${p.llenado * 100}%`;
       corredor.style.translate = `${-p.llenado * 100}% 0`;
     }
-    pista.setAttribute("aria-valuenow", String(Math.min(this.carrito.cantidadSueltas, p.metas.at(-1).desde)));
+    pista.setAttribute("aria-valuenow", String(Math.min(this.carrito.cantidadSueltas, p.metas[p.metas.length - 1].desde)));
 
     this.$("poder-nivel").textContent = `Nivel ${p.nivel}`;
     this.$("poder-premio").textContent = p.siguiente

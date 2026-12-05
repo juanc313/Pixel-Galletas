@@ -289,10 +289,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; color-scheme: dark; 
 ::-webkit-scrollbar-thumb { background: var(--masa); border: 3px solid var(--tinta); }
 ::-webkit-scrollbar-thumb:hover { background: var(--masa-clara); }
 
-html { overflow-x: clip; }
+/* hidden primero: Safari 15 y Chrome viejos no conocen clip y, sin esto, la
+   página se movía de lado en esos celulares. En el html no rompe la barra sticky. */
+html { overflow-x: hidden; overflow-x: clip; }
 
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  /* Una palabra que no cabe se parte en vez de salirse de la pantalla
+     (celulares de 320 px o con la letra del sistema agrandada). */
+  overflow-wrap: break-word; word-break: break-word;
   /* El resplandor del cursor en la portada se sale del lienzo (inset: -10%);
      se recorta sin crear contenedor de scroll, para no romper la barra sticky. */
   overflow-x: clip;
@@ -434,7 +439,8 @@ pixel-selector-idioma:not(:defined) { width: 2.75rem; height: 2.75rem; }
    debajo (igual que WhatsApp y Pixelito; la clase la pone efectos.js),
    mientras Pixelito habla o tiene el chat abierto (su burbuja sale justo
    aquí) y con el menú del celular abierto. */
-body.pedido-bajo-flotantes .ajustes-flotantes,
+/* Regla aparte: en una lista con :has(), Safari 15 ignoraba también esta. */
+body.pedido-bajo-flotantes .ajustes-flotantes { opacity: 0; pointer-events: none; }
 body:has(#pixelito-bot.hablando) .ajustes-flotantes,
 body:has(#pixelito-bot.abierto) .ajustes-flotantes,
 body:has(.menu.abierto) .ajustes-flotantes { opacity: 0; pointer-events: none; }
@@ -702,7 +708,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .musica-boton-barra { margin-left: auto; }
 @media (min-width: 62.01rem) { .musica-boton-barra { order: 1; margin-left: 0; } }
 .musica-panel { position: fixed; z-index: 210; top: 4.5rem; right: var(--s-4);
-  width: min(23rem, calc(100vw - 2rem)); max-height: calc(100dvh - 5.5rem); overflow-y: auto;
+  width: min(23rem, calc(100vw - 2rem)); max-height: calc(100vh - 5.5rem); max-height: calc(100dvh - 5.5rem); overflow-y: auto;
   padding: var(--s-4); color: var(--crema); background: var(--tinta); box-shadow: var(--px-3-masa), 8px 10px 0 rgba(0, 0, 0, .4); }
 .musica-panel[hidden] { display: none; }
 .musica-cabecera { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); }
@@ -903,7 +909,8 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto;
   grid-template-areas: "info info" "precio precio" "agregar agregar" "acciones acciones";
   padding: calc(var(--zona) + var(--s-1)) var(--s-6) var(--s-6);
-  /* Cada tarjeta se tiñe con el color de su sabor */
+  /* Cada tarjeta se tiñe con el color de su sabor (sin color-mix, fondo liso) */
+  background: var(--pantalla);
   background:
     radial-gradient(ellipse calc(var(--sprite) * .6) .8rem at 50% calc(var(--zona) - 1.2rem), rgba(0, 0, 0, .4), transparent 72%),
     linear-gradient(to bottom,
@@ -1283,7 +1290,8 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .confirmacion .mision-cabeza { display: flex; align-items: center; gap: var(--s-2); }
 .seguir-mision { display: block; margin-top: var(--s-4); text-align: center; font-size: var(--t-sm);
   color: var(--diamante); text-underline-offset: .2em; }
-.seguir-mision:hover, .seguir-mision:focus-visible { color: var(--crema); }
+.seguir-mision:hover { color: var(--crema); }
+.seguir-mision:focus-visible { color: var(--crema); }
 /* Foto del pedido para WhatsApp (foto-pedido.js) */
 .foto-pedido-vista { display: block; width: min(100%, 18rem); height: auto; margin: var(--s-3) auto;
   border: 3px solid currentColor; box-shadow: var(--sombra-dura); }
@@ -2878,7 +2886,7 @@ body:has(.menu.abierto) .actualizar-aviso { visibility: hidden; }
    encima de los precios de las tarjetas. Donde no cabe, lo resuelve el menú. --- */
 @media (max-width: 63.98rem) { .nivel-hud { display: none; } }
 @media (min-width: 64rem) {
-  .nivel-hud,
+  .nivel-hud { top: 1rem; bottom: auto; }
   body:has(.mini-carrito.activo) .nivel-hud { top: 1rem; bottom: auto; }
   .nivel-hud.nivel-hud-fuera { translate: -50% -1rem; }
   .nivel-mapa { top: calc(100% + var(--s-3)); bottom: auto; }
@@ -3010,7 +3018,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
 /* Panel de chat. */
 .pixelito-panel { position: fixed; right: var(--s-5); bottom: calc(var(--pixelito-abajo) + 4.3rem); z-index: 40;
   display: flex; flex-direction: column; width: min(23rem, calc(100vw - 2 * var(--s-4)));
-  height: min(33rem, calc(100dvh - var(--pixelito-abajo) - 9rem)); background: var(--pantalla);
+  height: min(33rem, calc(100vh - var(--pixelito-abajo) - 9rem)); height: min(33rem, calc(100dvh - var(--pixelito-abajo) - 9rem)); background: var(--pantalla);
   box-shadow: var(--px-4-masa), 10px 14px 30px rgba(0, 0, 0, .5); }
 .pixelito-panel[hidden] { display: none; }
 .pixelito-panel-cabeza { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4);
@@ -3044,7 +3052,7 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
   #pixelito-bot { --pixelito-abajo: calc(var(--s-5) + 2.9rem + var(--s-2)); }
   #pixelito-bot .pixelito-lanzador { width: 3rem; height: 3rem; }
   .pixelito-panel { right: var(--s-4); left: var(--s-4); width: auto; bottom: calc(var(--pixelito-abajo) + 3.8rem);
-    height: min(31rem, calc(100dvh - var(--pixelito-abajo) - 8rem)); }
+    height: min(31rem, calc(100vh - var(--pixelito-abajo) - 8rem)); height: min(31rem, calc(100dvh - var(--pixelito-abajo) - 8rem)); }
   .pixelito-burbuja { right: var(--s-4); bottom: calc(var(--pixelito-abajo) + 3.8rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -3080,8 +3088,15 @@ body.pedido-bajo-flotantes #pixelito-bot:not(.abierto) .pixelito-burbuja { opaci
 }
 @keyframes logro-entra { from { opacity: 0; translate: -50% -1.5rem; } }
 
+/* Safari 15.0-15.3 no conoce <dialog>: lo pintaba abierto al final de la página.
+   Ahí queda oculto y, si se abre (logros.js pone open), flota en el centro. */
+@supports not selector(:modal) {
+  dialog:not([open]) { display: none; }
+  dialog[open] { position: fixed; top: 50%; left: 50%; right: auto; bottom: auto; margin: 0; z-index: 1000; transform: translate(-50%, -50%);
+    max-height: 86vh; overflow: auto; }
+}
 /* Lista de logros: <dialog> nativo (el navegador se encarga del foco y del Esc). */
-.logros-dialogo { width: min(30rem, calc(100vw - 2 * var(--s-4))); max-height: 86dvh; padding: var(--s-5); border: 0;
+.logros-dialogo { width: min(30rem, calc(100vw - 2 * var(--s-4))); max-height: 86vh; max-height: 86dvh; padding: var(--s-5); border: 0;
   color: var(--crema); background: var(--pantalla); box-shadow: var(--px-4-masa), 0 30px 70px rgba(0, 0, 0, .5); }
 .logros-dialogo::backdrop { background: rgba(6, 2, 24, .8); }
 .logros-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
@@ -3181,14 +3196,14 @@ main > .divisor:has(+ section[hidden]) { display: none; }
      tarjeta se miden contra el ANCHO DE LA TARJETA (cqi), no contra la letra
      del sistema: así caben siempre, con letra normal o grande. */
   #lista-productos .producto { container-type: inline-size; }
-  #lista-productos .producto strong { font-size: min(var(--t-sm), 10.5cqi); overflow-wrap: anywhere; }
-  #lista-productos .producto > b { font-size: min(var(--t-lg), 14cqi); white-space: nowrap; }
-  #lista-productos .producto > .btn-agregar { font-size: min(var(--t-xs), 9.4cqi); padding-inline: var(--s-1); }
-  #lista-productos .producto > div small:not(.stock) { font-size: min(var(--t-xs), 9.5cqi); }
-  #lista-productos .ficha-sabor summary { font-size: min(var(--t-xs), 9cqi); white-space: nowrap; }
+  #lista-productos .producto strong { font-size: min(var(--t-sm), 4.4vw); font-size: min(var(--t-sm), 10.5cqi); overflow-wrap: anywhere; }
+  #lista-productos .producto > b { font-size: min(var(--t-lg), 5.9vw); font-size: min(var(--t-lg), 14cqi); white-space: nowrap; }
+  #lista-productos .producto > .btn-agregar { font-size: min(var(--t-xs), 3.9vw); font-size: min(var(--t-xs), 9.4cqi); padding-inline: var(--s-1); }
+  #lista-productos .producto > div small:not(.stock) { font-size: min(var(--t-xs), 4.0vw); font-size: min(var(--t-xs), 9.5cqi); }
+  #lista-productos .ficha-sabor summary { font-size: min(var(--t-xs), 3.8vw); font-size: min(var(--t-xs), 9cqi); white-space: nowrap; }
   /* El emoji y el nombre de la clase van juntos: nunca "🛡️" arriba y "CABALLERO" abajo. */
-  #lista-productos .ficha-clase { font-size: min(var(--t-sm), 8cqi); white-space: nowrap; }
-  #lista-productos .ficha-nombre { font-size: min(var(--t-xs), 9.5cqi); }
+  #lista-productos .ficha-clase { font-size: min(var(--t-sm), 3.4vw); font-size: min(var(--t-sm), 8cqi); white-space: nowrap; }
+  #lista-productos .ficha-nombre { font-size: min(var(--t-xs), 4.0vw); font-size: min(var(--t-xs), 9.5cqi); }
   /* Ficha de stats en columna angosta: la etiqueta arriba y la barra debajo. */
   .ficha-sabor summary { font-size: var(--t-xs); }
   .ficha-clase { font-size: var(--t-sm); }
@@ -3293,3 +3308,28 @@ main > .divisor:has(+ section[hidden]) { display: none; }
 .detalles[open] .detalles-boton { margin-bottom: var(--s-4); }
 .detalles[open] .detalles-boton::after { transform: rotate(45deg); }
 @media (max-width: 40rem) { .detalles { margin-top: var(--s-5); padding-top: var(--s-4); } }
+
+/* --- Celulares pequeños o con la letra del sistema agrandada ---
+   1) Los botones flotantes son iconos: medidos en px no crecen con la letra.
+      Con rem llegaban a tapar media pantalla en un celular de 320 px.
+      Mismas medidas que con letra normal: WhatsApp 46 px de alto + 8 + Pixelito
+      48 px + 12 hasta la torre de ajustes.
+   2) Los títulos pixelados no pasan de cierto ancho de pantalla (vw), para que
+      la palabra más larga («Seguimiento», «personajes») quepa entera. */
+@media (max-width: 40rem) {
+  .barra-whatsapp { right: 24px; bottom: 24px; padding: 12px; font-size: 16px; }
+  .barra-whatsapp svg { width: 22px; height: 22px; }
+  #pixelito-bot { --pixelito-abajo: 78px; }
+  #pixelito-bot .pixelito-lanzador { right: 24px; width: 48px; height: 48px; }
+  .ajustes-flotantes { gap: 8px; right: 26px; bottom: 138px; }
+  .ajustes-flotantes .tema-boton, .ajustes-flotantes .musica-boton,
+  .ajustes-flotantes pixel-selector-idioma:not(:defined) { width: 44px; height: 44px; font-size: 24px; }
+  :root {
+    --t-xl: min(1.5rem, 7.5vw);
+    --t-2xl: min(clamp(1.8rem, 3.4vw, 2.4rem), 8vw);
+    --t-3xl: min(clamp(2.3rem, 5vw, 3.5rem), 8.5vw);
+  }
+  .hero h1 { max-width: none; font-size: min(var(--t-2xl), 7.2vw); }
+  .boton-grande { padding-inline: var(--s-4); font-size: min(var(--t-lg), 6.2vw); }
+  .cifras span { font-size: min(var(--t-xs), 3.8vw); letter-spacing: .02em; }
+}
