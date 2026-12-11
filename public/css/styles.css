@@ -295,9 +295,6 @@ html { overflow-x: hidden; overflow-x: clip; }
 
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
-  /* Una palabra que no cabe se parte en vez de salirse de la pantalla
-     (celulares de 320 px o con la letra del sistema agrandada). */
-  overflow-wrap: break-word; word-break: break-word;
   /* El resplandor del cursor en la portada se sale del lienzo (inset: -10%);
      se recorta sin crear contenedor de scroll, para no romper la barra sticky. */
   overflow-x: clip;
@@ -3317,6 +3314,14 @@ main > .divisor:has(+ section[hidden]) { display: none; }
    2) Los títulos pixelados no pasan de cierto ancho de pantalla (vw), para que
       la palabra más larga («Seguimiento», «personajes») quepa entera. */
 @media (max-width: 40rem) {
+  /* Una palabra que no cabe se parte en vez de salirse. Solo en celular: en todo
+     el sitio partía «personajes» en computador. Títulos y tablas, enteros. */
+  body { overflow-wrap: break-word; word-break: break-word; }
+  h1, table { word-break: normal; }
+  /* Tres columnas con «galletas» entera en 320-360 px. */
+  .volumen ul { gap: 4px; }
+  .volumen li { padding-inline: 2px; }
+  .volumen li b, .volumen li span { font-size: min(var(--t-xs), 3.3vw); }
   .barra-whatsapp { right: 24px; bottom: 24px; padding: 12px; font-size: 16px; }
   .barra-whatsapp svg { width: 22px; height: 22px; }
   #pixelito-bot { --pixelito-abajo: 78px; }

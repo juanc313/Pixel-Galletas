@@ -6,6 +6,22 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.10 · Parche «Palabras de una pieza»
+*11 de diciembre de 2026*
+
+Encontrado al revisar el sitio en vivo después de publicar la 1.19.9.
+
+- **El título de la portada ya no se parte:** en computador y tableta se leía
+  «PERSONAJ / ES». Lo causó una regla de la 1.19.9 pensada para celulares
+  pequeños, que partía palabras en todo el sitio aunque hubiera espacio. Ahora
+  solo actúa en celular y solo si la palabra de verdad no cabe.
+- **Tabla de «Combo personalizado» y descuentos por volumen:** en celular se
+  partían «Galletas», «Total» y «galletas». Ahora salen enteras.
+- **Prueba nueva en navegador:** busca palabras partidas en celular, tableta y
+  computador.
+
+---
+
 ## 1.19.9 · Parche «Modo retrocompatible»
 *5 de diciembre de 2026*
 

@@ -27,6 +27,37 @@ function fueraDePantalla() {
   return { fuera, sobra: document.documentElement.scrollWidth - ancho };
 }
 
+// Palabras que quedan en dos renglones sin guion («PERSONAJ / ES»).
+function palabrasPartidas() {
+  const partidas = [];
+  const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let nodo; (nodo = textos.nextNode());) {
+    if (!nodo.parentElement.checkVisibility() || nodo.parentElement.closest("svg")) continue; // el sello es texto curvo
+    for (const palabra of nodo.data.matchAll(/[\p{L}\p{N}]{4,}/gu)) {
+      const rango = document.createRange();
+      rango.setStart(nodo, palabra.index);
+      rango.setEnd(nodo, palabra.index + palabra[0].length);
+      const altos = [...rango.getClientRects()].filter((c) => c.width > 1).map((c) => c.top);
+      if (Math.max(...altos) - Math.min(...altos) > 8) partidas.push(palabra[0]);
+    }
+  }
+  return partidas;
+}
+
+test("ninguna palabra se parte en dos renglones, del celular al computador", async ({ page, isMobile }) => {
+  test.skip(isMobile, "el ancho lo cambia la propia prueba");
+  test.setTimeout(90_000);
+  for (const ancho of [320, 360, 412, 768, 1366]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    for (const ruta of [...PAGINAS, "/combo-personalizado.html"]) {
+      await page.goto(ruta);
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(palabrasPartidas), `${ruta} a ${ancho} px`).toEqual([]);
+    }
+  }
+});
+
 test.describe("Pantallas pequeñas", () => {
   test.skip(({ isMobile }) => !isMobile, "basta con probarlo una vez, en el celular");
 

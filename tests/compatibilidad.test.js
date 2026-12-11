@@ -55,7 +55,7 @@ test("CSS: las tarjetas de sabores tienen fondo liso antes del color-mix", () =>
 
 test("CSS: palabras largas se parten en vez de salirse; <dialog> tiene respaldo", () => {
   const css = leer("public/css/styles.css");
-  assert.match(css, /overflow-wrap: break-word; word-break: break-word;/);
+  assert.match(css, /body \{ overflow-wrap: break-word; word-break: break-word; \}\n\s*h1, table \{ word-break: normal; \}/);
   assert.match(css, /@supports not selector\(:modal\) \{\n\s*dialog:not\(\[open\]\) \{ display: none; \}/);
 });
 
