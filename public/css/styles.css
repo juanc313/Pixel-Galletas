@@ -3318,6 +3318,11 @@ main > .divisor:has(+ section[hidden]) { display: none; }
      el sitio partía «personajes» en computador. Títulos y tablas, enteros. */
   body { overflow-wrap: break-word; word-break: break-word; }
   h1, table { word-break: normal; }
+  /* «Personalizado» y las cuatro columnas, enteros en 320 px también con letra agrandada. */
+  .calculadora-combos { padding-inline: min(var(--s-6), 6vw); }
+  .calc-tabla { font-size: min(var(--t-xs), 4vw); }
+  .calc-tabla th { font-size: min(var(--t-xs), 3.6vw); letter-spacing: 0; }
+  .calc-tabla th, .calc-tabla td { padding-inline: 3px; }
   /* Tres columnas con «galletas» entera en 320-360 px. */
   .volumen ul { gap: 4px; }
   .volumen li { padding-inline: 2px; }
@@ -3330,7 +3335,7 @@ main > .divisor:has(+ section[hidden]) { display: none; }
   .ajustes-flotantes .tema-boton, .ajustes-flotantes .musica-boton,
   .ajustes-flotantes pixel-selector-idioma:not(:defined) { width: 44px; height: 44px; font-size: 24px; }
   :root {
-    --t-xl: min(1.5rem, 7.5vw);
+    --t-xl: min(1.5rem, 7vw);
     --t-2xl: min(clamp(1.8rem, 3.4vw, 2.4rem), 8vw);
     --t-3xl: min(clamp(2.3rem, 5vw, 3.5rem), 8.5vw);
   }

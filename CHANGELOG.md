@@ -6,6 +6,21 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.11 · Parche «Último píxel»
+*11 de diciembre de 2026*
+
+Encontrado al comprobar la 1.19.10 ya publicada.
+
+- **«Combo personalizado» cabe con la letra agrandada:** en celulares de 320 px
+  con la letra al 150 %, la página se salía por la derecha. La tabla y los
+  márgenes de la calculadora tienen ahora un tope según el ancho de la pantalla.
+- **Subtítulos con más aire:** en 320 px, «personalidad» (página La marca)
+  llenaba el renglón entero y podía partirse según el dispositivo.
+- **Pruebas:** la de letra grande incluye «Combo personalizado» y, si algo
+  falla en GitHub, el detalle se ve en el resumen de la revisión.
+
+---
+
 ## 1.19.10 · Parche «Palabras de una pieza»
 *11 de diciembre de 2026*
 

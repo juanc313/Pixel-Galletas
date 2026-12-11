@@ -2,7 +2,7 @@
 // mayores): nada visible puede salirse del borde de la pantalla.
 const { test, expect } = require("@playwright/test");
 
-const PAGINAS = ["/?directo=1", "/preguntas-gamer.html", "/historia-marca.html", "/seguimiento-pedido.html", "/memoria-8bit.html", "/terminos.html"];
+const PAGINAS = ["/?directo=1", "/preguntas-gamer.html", "/historia-marca.html", "/seguimiento-pedido.html", "/memoria-8bit.html", "/terminos.html", "/combo-personalizado.html"];
 
 // Elementos visibles que se salen por los lados (sin contar los que van dentro
 // de una caja que recorta o desplaza, como los carruseles).
@@ -49,7 +49,7 @@ test("ninguna palabra se parte en dos renglones, del celular al computador", asy
   test.setTimeout(90_000);
   for (const ancho of [320, 360, 412, 768, 1366]) {
     await page.setViewportSize({ width: ancho, height: 800 });
-    for (const ruta of [...PAGINAS, "/combo-personalizado.html"]) {
+    for (const ruta of PAGINAS) {
       await page.goto(ruta);
       await page.waitForLoadState("load");
       await page.waitForTimeout(400);
