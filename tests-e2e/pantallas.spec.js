@@ -58,6 +58,20 @@ test("ninguna palabra se parte en dos renglones, del celular al computador", asy
   }
 });
 
+test("el mosaico de la comunidad no deja huecos ni corta su último título", async ({ page, isMobile }) => {
+  test.skip(isMobile, "el ancho lo cambia la propia prueba");
+  for (const ancho of [360, 768, 1366]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto("/?directo=1");
+    const m = await page.evaluate(() => {
+      const caja = (sel) => document.querySelector(sel).getBoundingClientRect();
+      return { hueco: caja(".bento").right - caja(".bento-cta").right, titulo: caja(".bento-cta b").top - caja(".bento-cta").top };
+    });
+    expect(m.hueco, `hueco a la derecha a ${ancho} px`).toBeLessThanOrEqual(1);
+    expect(m.titulo, `título cortado a ${ancho} px`).toBeGreaterThan(0);
+  }
+});
+
 test.describe("Pantallas pequeñas", () => {
   test.skip(({ isMobile }) => !isMobile, "basta con probarlo una vez, en el celular");
 

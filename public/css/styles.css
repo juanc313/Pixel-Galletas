@@ -818,7 +818,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   .bento > .bento-foto { grid-column: span 2; grid-row: span 2; }
   .bento > .bento-cita { grid-column: span 2; }
   .bento > .bento-dato { grid-column: span 1; }
-  .bento > .bento-cta { grid-column: span 1; }
+  .bento > .bento-cta { grid-column: 1 / -1; } /* con 1 columna dejaba 3 vacías y cortaba su título */
 }
 .bento > li { position: relative; overflow: hidden; padding: var(--s-5);
   background: linear-gradient(165deg, var(--bloque-ini, rgba(50, 32, 159, .6)), var(--bloque-fin, rgba(12, 5, 53, .8)));

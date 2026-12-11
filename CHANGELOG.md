@@ -6,6 +6,17 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.12 · Parche «Inventario completo»
+*11 de diciembre de 2026*
+
+- **Sin hueco junto a «Escribir al obrador»:** en computador, la última
+  tarjeta de «Gente real disfrutando Pixel Galletas» usaba una de cuatro
+  columnas y dejaba un cuadro vacío al lado. Ahora ocupa toda la fila.
+- **Vuelve el título «¿Vas a probarlas?»:** la tarjeta era tan angosta que lo
+  cortaba y no se veía.
+
+---
+
 ## 1.19.11 · Parche «Último píxel»
 *11 de diciembre de 2026*
 
