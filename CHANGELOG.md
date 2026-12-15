@@ -6,6 +6,15 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.14 · Parche «Jefe final en solitario»
+*15 de diciembre de 2026*
+
+- **La Special Edition también se vende sola:** el texto de los combos decía que
+  solo venía dentro de un combo, pero el catálogo siempre dejó agregarla suelta.
+  Ahora dice las dos opciones y aclara que el combo sale más barato.
+
+---
+
 ## 1.19.13 · Parche «Ojo de halcón»
 *15 de diciembre de 2026*
 
