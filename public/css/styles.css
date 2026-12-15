@@ -567,7 +567,7 @@ section > h2 + .subtitulo { margin-bottom: var(--s-6); }
 section:not(.tarjeta) > h2::after { display: none; }
 
 /* Etiqueta de sección: como el título de un nivel */
-.etiqueta { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-2);
+.etiqueta { display: flex; align-items: center; gap: var(--s-3); margin: 0 0 var(--s-4);
   font-family: var(--titulos); font-size: var(--t-sm); font-weight: 700;
   letter-spacing: .18em; text-transform: uppercase; color: var(--masa-texto); }
 .etiqueta::before { content: ""; flex: none; width: .7rem; height: .7rem; background: currentColor;
@@ -635,7 +635,10 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
    al titular: (1) un resplandor cálido de horno, (2) galletas pixel-art que
    flotan con paralaje y parpadeo, y (3) un halo que late suavemente. Todo es
    decorativo (aria-hidden) y se apaga con prefers-reduced-motion. */
-.hero-aura { position: absolute; inset: -6% -4%; z-index: -1; pointer-events: none;
+/* De borde a borde de la pantalla y desvanecida abajo: antes el resplandor se
+   cortaba en línea recta a los lados de la portada. */
+.hero-aura { position: absolute; inset: -6% calc(50% - 50vw); z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
   background:
     radial-gradient(42rem 30rem at 12% 88%, rgba(245, 144, 47, .17), transparent 62%),
     radial-gradient(34rem 26rem at 88% 6%, rgba(77, 232, 208, .10), transparent 60%),
@@ -665,7 +668,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   transition: translate .6s var(--e-salida); }
 .galleta-flotante svg { display: block; width: 100%; height: 100%; }
 .gf-1 { top: 4%; right: 30%; width: 3.4rem; height: 3.4rem; opacity: .9; --prof: 16; }
-.gf-2 { top: 6%; left: -1.2rem; width: 2.6rem; height: 2.6rem; opacity: .72; --prof: -9; }
+.gf-2 { top: 6%; left: max(-4rem, calc(50% - 50vw + .5rem)); width: 2.6rem; height: 2.6rem; opacity: .72; --prof: -9; }
 .gf-3 { top: 42%; right: -1rem; width: 3rem; height: 3rem; opacity: .82; --prof: 12; }
 @media (max-width: 62rem) { .gf-2, .gf-3 { display: none; } .gf-1 { top: auto; bottom: 2%; right: 4%; width: 2.8rem; height: 2.8rem; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -753,7 +756,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
    A 4 columnas recién cuando cada columna alcanza ~9rem de ancho útil; por
    debajo, saltar a 4 comprime las cifras y $6.000 desborda su celda. */
 @media (min-width: 47rem) { .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.cifras li { display: grid; align-items: start; gap: var(--s-1); }
+.cifras li { display: grid; align-content: start; gap: var(--s-1); }
 /* inline-block permite el transform de la animación de entrada; align-self:start
    evita que una etiqueta que envuelve a dos líneas (en columnas 2×2) desplace el número. */
 /* La cifra es un <b> (inline) dentro de un <li> grid: sin just-self:start se
@@ -834,7 +837,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .bento-foto:hover img { transform: scale(1.05); }
 .bento-foto figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-5) var(--s-4) var(--s-3);
   background: linear-gradient(transparent, rgba(6, 2, 24, .85));
-  font-family: var(--titulos); font-size: var(--t-sm); letter-spacing: .04em; color: var(--crema); }
+  font-family: var(--titulos); font-size: var(--t-sm); letter-spacing: .04em; color: #FFF3DC; } /* fija: el degradado es oscuro en los dos temas */
 .bento-dato { justify-content: center; }
 .bento-dato b { font-family: var(--titulos); font-size: var(--t-num-grande); line-height: 1; color: var(--masa-texto);
   text-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
@@ -1100,6 +1103,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .caja-precio { margin: 0 0 var(--s-4); font-family: var(--titulos); font-size: var(--t-num-grande); line-height: 1;
   color: var(--crema); text-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
 .caja-detalle { margin: 0; color: var(--suave); font-size: var(--t-sm); }
+.caja-detalle + .boton-grande { margin-top: var(--s-4); }
 /* Destacada: el borde naranja y una insignia la diferencian del resto */
 .caja-destacada { box-shadow: var(--sombra-caja), 0 0 0 2px var(--masa); }
 /* Pulso de brillo del borde naranja en la caja destacada ("la más pedida").
@@ -1334,6 +1338,9 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
 .aviso-seguridad { margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); background: var(--tinta); color: var(--suave);
   font-size: var(--t-sm); line-height: 1.5; box-shadow: var(--px-3-masa); }
 .aviso-seguridad strong { font-family: var(--titulos); font-weight: 400; color: var(--diamante); letter-spacing: .04em; }
+.aviso-seguridad p { margin: 0; }
+/* El teléfono, en letra normal: en la pixelada el 9 parecía un 0. */
+.aviso-seguridad strong + strong { font-family: inherit; font-weight: 700; letter-spacing: 0; }
 .aviso-pie { max-width: var(--ancho); margin: var(--s-5) auto 0; }
 
 /* ===== Preguntas frecuentes ===== */
@@ -1898,7 +1905,7 @@ section > h2 { font-size: var(--t-2xl); }
    acción. Borde superior e inferior con merlones pixel (dientes de 16px)
    y una tira gigante de texto contorneado que corre sola como un letrero LED. */
 .powerup { position: relative; isolation: isolate; width: 100vw;
-  margin-inline: calc(50% - 50vw); padding: 0 var(--gutter) clamp(3rem, 6vw, 4.5rem);
+  margin-inline: calc(50% - 50vw); padding: 0 calc(50vw - 50%) clamp(3rem, 6vw, 4.5rem);
   background-color: var(--masa);
   background-image:
     repeating-linear-gradient(45deg, rgba(21, 9, 79, .07) 0 10px, transparent 10px 20px),
@@ -1910,7 +1917,7 @@ section > h2 { font-size: var(--t-2xl); }
 .powerup::before { top: -10px; }
 .powerup::after { bottom: -10px; }
 .powerup-tira { display: flex; overflow: hidden;
-  margin-inline: calc(var(--gutter) * -1); padding-top: clamp(1.2rem, 2.6vw, 2rem); }
+  margin-inline: calc(50% - 50vw); padding-top: clamp(1.2rem, 2.6vw, 2rem); }
 .powerup-tira span { flex: none; white-space: nowrap; font-family: var(--titulos);
   font-size: clamp(2.2rem, 6.4vw, 4.6rem); line-height: 1.15; letter-spacing: .02em;
   color: transparent; -webkit-text-stroke: 2px rgba(21, 9, 79, .32); }
@@ -2969,6 +2976,11 @@ header.barra ~ main > .musica-boton-barra { display: none; }
 /* ===== Pulido de la revisión visual ===== */
 /* Combo personalizado: margen para lo que iba pegado al borde. */
 .video-combo ~ .subtitulo { padding-inline: var(--s-4); text-align: center; }
+/* Combo personalizado en computador: mismo ancho que la barra y el pie. */
+@media (min-width: 62rem) {
+  main.contenedor { width: 100%; max-width: calc(var(--ancho) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+  main.contenedor .volver-combos { margin-left: 0; }
+}
 main.contenedor > .musica-boton-barra { margin: var(--s-3) 0 0 var(--s-4); }
 /* En celulares pequeños la palabra PERSONALIZADO no cabía en el botón. */
 @media (max-width: 24rem) { #btn-combo-personalizado { padding-inline: var(--s-3); font-size: var(--t-md); } }
@@ -3219,8 +3231,7 @@ main > .divisor:has(+ section[hidden]) { display: none; }
   .caja-insignia { left: var(--s-4); }
   .combos-special .subtitulo { margin-bottom: 0; }
   .volumen, .mensual, .grandes { padding: var(--s-4); }
-  .volumen ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-  .volumen li { padding: var(--s-2); }
+  .volumen li { flex-flow: row wrap; justify-content: space-between; gap: 0 var(--s-3); padding: var(--s-2) var(--s-3); }
   .volumen li b { font-size: var(--t-xs); }
   .volumen li span { font-size: var(--t-xs); }
   .mensual { margin-top: var(--s-4); gap: var(--s-3); }
@@ -3268,7 +3279,7 @@ main > .divisor:has(+ section[hidden]) { display: none; }
   .calculadora-combos { margin-bottom: var(--s-4); }
   .calculadora-combos h3 { margin-bottom: var(--s-2); }
 
-  /* Descuentos por volumen: una franja de una línea (la barra de poder del carrito ya los explica). */
+  /* Descuentos por volumen: una línea por descuento (la barra de poder del carrito ya los explica). */
   .volumen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3); }
   .volumen h3 { margin: 0; font-size: var(--t-sm); }
   .volumen ul { margin: 0; flex: 1 1 100%; }
@@ -3323,10 +3334,6 @@ main > .divisor:has(+ section[hidden]) { display: none; }
   .calc-tabla { font-size: min(var(--t-xs), 4vw); }
   .calc-tabla th { font-size: min(var(--t-xs), 3.6vw); letter-spacing: 0; }
   .calc-tabla th, .calc-tabla td { padding-inline: 3px; }
-  /* Tres columnas con «galletas» entera en 320-360 px. */
-  .volumen ul { gap: 4px; }
-  .volumen li { padding-inline: 2px; }
-  .volumen li b, .volumen li span { font-size: min(var(--t-xs), 3.3vw); }
   .barra-whatsapp { right: 24px; bottom: 24px; padding: 12px; font-size: 16px; }
   .barra-whatsapp svg { width: 22px; height: 22px; }
   #pixelito-bot { --pixelito-abajo: 78px; }

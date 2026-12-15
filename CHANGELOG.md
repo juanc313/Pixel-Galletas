@@ -6,6 +6,34 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.13 · Parche «Ojo de halcón»
+*15 de diciembre de 2026*
+
+Revisión del sitio con fotos en seis tamaños de pantalla, tema claro y oscuro,
+español e inglés.
+
+- **Tema claro, textos que no se veían:** el filtro elegido («Todo el
+  catálogo»), la ocasión elegida en «Cotizar mi pedido grande» y el letrero de
+  la foto de galletas tenían la letra del mismo color que el fondo o casi.
+- **Monitores de 120 y 144 Hz:** las chispas de la portada y de la pantalla de
+  entrada iban más rápido cuanto más rápido era el monitor. Ahora van igual en
+  todos.
+- **Precios más claros:** el punto de «$7.000» parecía una raya y el «%» una
+  mancha. El teléfono del aviso de seguridad y las respuestas de «Preguntas
+  frecuentes» pasan a letra normal (el 9 parecía un 0 y el 6 un 8).
+- **Inglés:** el efecto del título ya no pinta las letras en español debajo;
+  «Dulce» y «Mezcla» salen traducidas en cada galleta; corregidas varias frases
+  («WhatsAppto», «Cash or Nequi: Pay», «New Flavors Every Day»…).
+- **Acomodo:** la franja naranja y «Combo personalizado» se alinean con el
+  resto en computador; aire entre «Elegir» y su texto, y entre «Nivel» y su
+  título; descuentos por volumen en filas en el celular; la galleta flotante ya
+  no tapa «Cúcuta»; el resplandor de la portada no se corta en línea recta; el
+  menú no deja «Contacto» marcado al volver arriba.
+- **Prueba nueva:** la revisión automática ahora falla si hay letra del mismo
+  color que el fondo, y otra comprueba la velocidad a 60 y 144 Hz.
+
+---
+
 ## 1.19.12 · Parche «Inventario completo»
 *11 de diciembre de 2026*
 

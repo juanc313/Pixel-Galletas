@@ -18,6 +18,8 @@ body.pagina-8bit h2 { font-size: var(--t-xl); color: var(--crema); }
 /* El texto grande es para el contenido de la página; el pie (igual al de la
    portada) conserva sus propios tamaños. */
 body.pagina-8bit main p, body.pagina-8bit main li, body.pagina-8bit .faq-item p { font-size: var(--t-md); }
+/* Respuestas en letra normal: son texto largo con precios, y en la pixelada el 6 parecía un 8. */
+body.pagina-8bit .faq-item p { font-family: var(--texto); letter-spacing: .01em; }
 body.pagina-8bit .pie { font-size: var(--t-base); }
 body.pagina-8bit .faq-item summary { font-family: var(--titulos); font-size: var(--t-md); }
 body.pagina-8bit #form-estado input { font-family: var(--titulos); font-size: var(--t-md); }

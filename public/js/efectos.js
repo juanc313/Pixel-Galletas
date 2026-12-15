@@ -10,6 +10,18 @@ try {
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const puedeTocar = matchMedia("(hover: hover)").matches;
 
+  // Cuántos cuadros de 60 Hz pasaron desde el anterior: así las partículas van a
+  // la misma velocidad en pantallas de 60, 120 o 144 Hz. Con tope, para que no
+  // salten al volver de una pestaña dormida.
+  const crearPaso = () => {
+    let antes = performance.now();
+    return (ahora = performance.now()) => {
+      const paso = Math.max(0, Math.min(ahora - antes, 100)) * 60 / 1000;
+      antes = ahora;
+      return paso;
+    };
+  };
+
   // ===== Entrada: pantalla de título con menú de juego =====
   // El overlay viene oculto en el HTML: se muestra una sola vez por sesión y
   // nunca con movimiento reducido. Tras el prólogo cinematográfico (CSS) sale
@@ -113,11 +125,13 @@ try {
             () => nuevaBrasa(true)
           );
         };
-        const pintarEntrada = () => {
+        const pasoEntrada = crearPaso();
+        const pintarEntrada = (ahora) => {
           if (!lienzoEntrada.isConnected) return;   // la entrada ya no está: fin del bucle
+          const paso = pasoEntrada(ahora);
           ctx.clearRect(0, 0, anchoE, altoE);
           for (const b of brasas) {
-            b.y += b.v;
+            b.y += b.v * paso;
             if ((b.brasa && b.y < -8) || (!b.brasa && b.y > altoE + 8)) {
               Object.assign(b, nuevaBrasa(false));
             }
@@ -789,7 +803,8 @@ try {
     const obsSecciones = new IntersectionObserver(
       (entradas) => {
         entradas.forEach((e) => {
-          if (!e.isIntersecting) return;
+          // Al volver arriba ninguna sección queda en el centro: sin esto seguía marcada la última.
+          if (!e.isIntersecting) { enlaces.get(e.target.id)?.classList.remove("actual"); return; }
           enlaces.forEach((a) => a.classList.remove("actual"));
           enlaces.get(e.target.id)?.classList.add("actual");
         });
@@ -1004,11 +1019,13 @@ try {
                  : FRESCO[(Math.random() * FRESCO.length) | 0],
       };
     };
-    const pintar = () => {
-      t += 1;
+    const pasoPortada = crearPaso();
+    const pintar = (ahora) => {
+      const paso = pasoPortada(ahora);
+      t += paso;
       ctx.clearRect(0, 0, ancho, alto);
       for (const p of particulas) {
-        p.y += p.v; p.x += Math.sin(p.d + p.y / 60) * .25;
+        p.y += p.v * paso; p.x += Math.sin(p.d + p.y / 60) * .25 * paso;
         if ((p.brasa && p.y < -12) || (!p.brasa && p.y > alto + 12)) {
           Object.assign(p, nuevaParticula(false));
         }

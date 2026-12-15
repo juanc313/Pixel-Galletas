@@ -74,3 +74,15 @@ test("JS: showModal solo con respaldo (Safari 15.0-15.3 no tiene <dialog>)", () 
     if (js.includes(".showModal(")) assert.match(js, /typeof \w+\.showModal [!=]== "function"/, archivo);
   }
 });
+
+test("JS: las partículas van a la misma velocidad en pantallas de 60 y 144 Hz", () => {
+  const codigo = leer("public/js/efectos.js").match(/const crearPaso = ([\s\S]*?\n {2}\});/)[1];
+  const avanceEnUnSegundo = (hz) => {
+    const paso = new Function("performance", `return (${codigo})();`)({ now: () => 0 });
+    let total = 0;
+    for (let i = 1; i <= hz; i++) total += paso((i * 1000) / hz);
+    return total;
+  };
+  assert.ok(Math.abs(avanceEnUnSegundo(60) - 60) < 0.01);
+  assert.ok(Math.abs(avanceEnUnSegundo(144) - 60) < 0.01);
+});

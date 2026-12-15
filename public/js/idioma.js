@@ -15,7 +15,8 @@
   var IDIOMAS = ["es", "en"];
   // Etiquetas cuyo contenido nunca se traduce.
   var OMITIR = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, TEMPLATE: 1, svg: 1, SVG: 1 };
-  var ATRIBUTOS = ["alt", "title", "aria-label", "placeholder"];
+  // data-texto: la copia del título de portada que pinta el efecto glitch.
+  var ATRIBUTOS = ["alt", "title", "aria-label", "placeholder", "data-texto"];
   // Etiquetas de formato que pueden ir dentro de un párrafo traducido entero.
   var EN_LINEA = /^(B|STRONG|EM|I|A|SPAN|BR|SMALL|SUP|SUB|ABBR|KBD|MARK|U|S|TIME)$/;
 

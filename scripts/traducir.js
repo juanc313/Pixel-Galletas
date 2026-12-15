@@ -60,6 +60,9 @@ const VOCABULARIO = {
   // Listas que Pixelito arma uniendo tablas fijas del código (stats-sabores.js
   // y DESCUENTOS de pedidos.js). Si esas tablas cambian, hay que cambiar esto.
   "🍬 Dulce, 🍫 Chocolate, 🌈 Mezcla": "🍬 Sweet, 🍫 Chocolate, 🌈 Mix",
+  // Las mismas barras, una por una, en la ficha de cada galleta.
+  "🍬 Dulce": "🍬 Sweet",
+  "🌈 Mezcla": "🌈 Mix",
   "5% desde 12, 8% desde 24, 10% desde 48": "5% from 12, 8% from 24, 10% from 48",
   // Servidor: «De Pixel Monster solo quedan 2 unidades».
   unidad: "unit",
