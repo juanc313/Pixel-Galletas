@@ -6,6 +6,16 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.15 · Parche «Foto honesta»
+*15 de diciembre de 2026*
+
+- **La sección de la foto dice lo que muestra:** «Gente real disfrutando Pixel
+  Galletas» prometía fotos de clientes, pero la foto es de tres galletas. Ahora
+  se llama «Galletas reales, hechas a mano», y el texto, el letrero y la
+  descripción para lectores de pantalla hablan de las galletas.
+
+---
+
 ## 1.19.14 · Parche «Jefe final en solitario»
 *15 de diciembre de 2026*
 
