@@ -6,6 +6,16 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.16 · Parche «Armadura reforzada»
+*26 de diciembre de 2026*
+
+- **Dos paquetes con fallas de seguridad conocidas, al día:** `mysql2` (conecta
+  la tienda con la base de datos) pasa de 3.24.6 a 3.27.0 y `semver` (viene con
+  el paquete del inicio de sesión) de 7.8.5 a 7.8.6. La revisión de seguridad de
+  los paquetes que usa la tienda queda en 0 avisos. Nada cambia a la vista.
+
+---
+
 ## 1.19.15 · Parche «Foto honesta»
 *15 de diciembre de 2026*
 
