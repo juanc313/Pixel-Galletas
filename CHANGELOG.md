@@ -6,6 +6,21 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.17 · Parche «Mapa del tesoro»
+*26 de diciembre de 2026*
+
+- **Google puede encontrar cada sabor:** las seis páginas de sabor (`/s/…`) se
+  hicieron para la foto de WhatsApp y estaban ocultas para los buscadores. Ahora
+  cuentan cómo es la galleta y cómo pedirla, enlazan a los otros sabores y están
+  en el mapa del sitio, junto con el combo personalizado.
+- **Precio siempre al día:** cada página lo toma del catálogo, y avisa si el
+  sabor está agotado.
+- **Textos y botón corregidos:** Chocolate ya no promete un «centro cremoso» que
+  el catálogo no menciona; el botón de pedir se lee mejor y lleva al catálogo en
+  vez de a un carrito vacío.
+
+---
+
 ## 1.19.16 · Parche «Armadura reforzada»
 *26 de diciembre de 2026*
 

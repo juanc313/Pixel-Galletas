@@ -14,6 +14,7 @@ const PAGINAS = [
   ["memoria", "/memoria-8bit.html"],
   ["seguimiento", "/seguimiento-pedido.html"],
   ["combo", "/combo-personalizado.html"],
+  ["sabor", "/s/monster.html"],
   ["error 404", "/esta-pagina-no-existe"],
 ];
 

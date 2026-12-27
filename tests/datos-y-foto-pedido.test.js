@@ -164,3 +164,26 @@ test("Cada sabor con foto tiene su página (public/s) y su foto JPG para WhatsAp
     assert.match(fs.readFileSync(pagina, "utf8"), new RegExp(`og:image" content="[^"]*/img/sabores/og/${id}\\.jpg"`));
   }
 });
+
+test("Google puede encontrar cada sabor: página sin noindex, con texto propio y en el sitemap", async () => {
+  const { FOTOS } = await import("../public/js/sabores.js");
+  const antes = process.env.SITIO_URL;
+  process.env.SITIO_URL = "https://ejemplo.test";
+  const servidor = require("../src/app").listen(0);
+  try {
+    const xml = await (await fetch(`http://127.0.0.1:${servidor.address().port}/sitemap.xml`)).text();
+    const rutas = [...xml.matchAll(/<loc>https:\/\/ejemplo\.test\/(.*?)<\/loc>/g)].map((m) => m[1]);
+    assert.ok(rutas.includes("combo-personalizado.html"));
+    for (const id of FOTOS) assert.ok(rutas.includes(`s/${id}.html`), `falta ${id} en el sitemap (src/app.js)`);
+    const descripciones = new Set();
+    for (const ruta of rutas) {
+      const html = fs.readFileSync(path.join(__dirname, "..", "public", ruta || "index.html"), "utf8");
+      assert.doesNotMatch(html, /noindex/, `${ruta} está en el sitemap pero se oculta a Google`);
+      descripciones.add(html.match(/name="description" content="([^"]+)"/)[1]);
+    }
+    assert.equal(descripciones.size, rutas.length, "hay descripciones repetidas");
+  } finally {
+    servidor.close();
+    if (antes === undefined) delete process.env.SITIO_URL; else process.env.SITIO_URL = antes;
+  }
+});

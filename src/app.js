@@ -119,19 +119,20 @@ app.post("/api/telegram/webhook", TelegramController.webhook);
 // Sitemap: el dominio final no vive en el código, así que sale de SITIO_URL.
 // Sin esa variable no hay sitemap (404), en vez de publicar una URL inventada.
 // También en /api/sitemap.xml: vercel.json reenvía ahí la ruta pública.
+const PAGINAS_SITEMAP = [
+  "", "combo-personalizado.html", "seguimiento-pedido.html", "preguntas-gamer.html",
+  "historia-marca.html", "memoria-8bit.html", "privacidad.html", "terminos.html",
+  // Una por sabor con foto (scripts/paginas-sabores.py).
+  "s/monster.html", "s/red-velvet.html", "s/chocolate.html",
+  "s/areklim.html", "s/red-monster.html", "s/special-edition.html",
+];
 app.get(["/sitemap.xml", "/api/sitemap.xml"], (req, res) => {
   const base = (process.env.SITIO_URL || "").replace(/\/+$/, "");
   if (!base) return res.status(404).json({ error: "Ruta no encontrada" });
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
       `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      `  <url><loc>${base}/</loc></url>\n` +
-      `  <url><loc>${base}/seguimiento-pedido.html</loc></url>\n` +
-      `  <url><loc>${base}/preguntas-gamer.html</loc></url>\n` +
-      `  <url><loc>${base}/historia-marca.html</loc></url>\n` +
-      `  <url><loc>${base}/memoria-8bit.html</loc></url>\n` +
-      `  <url><loc>${base}/privacidad.html</loc></url>\n` +
-      `  <url><loc>${base}/terminos.html</loc></url>\n` +
+      PAGINAS_SITEMAP.map((pagina) => `  <url><loc>${base}/${pagina}</loc></url>\n`).join("") +
       `</urlset>\n`
   );
 });
