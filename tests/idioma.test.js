@@ -123,6 +123,25 @@ test("Idioma: cada página trae el botón ES/EN junto a Acceso y carga el motor 
   }
 });
 
+test("Idioma: cada página de sabor tiene el botón ES/EN y todos sus textos en inglés", () => {
+  const dic = JSON.parse(leer("public/i18n/en.json"));
+  const t = new Traductor(dic);
+  for (const archivo of fs.readdirSync(path.join(raiz, "public/s"))) {
+    const html = leer(`public/s/${archivo}`);
+    assert.match(html, /data-idioma-boton[^>]*translate="no"/, archivo);
+    assert.match(html, /<script src="\/js\/idioma\.js"><\/script>/, archivo);
+    const { textos, conFormato } = recolectar(traducir.analizar(html.slice(html.indexOf("<body>"))));
+    textos.add(html.match(/<title>(.*?)<\/title>/)[1]);
+    for (const texto of [...textos, ...conFormato]) {
+      // Los nombres propios («Pixel Monster») se quedan igual.
+      if (/^(← )?Pixel( [A-Z]\w+){1,2}$/.test(texto)) continue;
+      assert.ok(t.buscar(texto), `${archivo}: falta el inglés de «${texto}» en public/i18n/en.json`);
+    }
+  }
+  assert.equal(t.buscar("$ 7.000 por galleta"), "$7,000 COP per cookie");
+  assert.equal(t.buscar("$ 7.000 · Agotada por ahora"), "$7,000 COP · Sold out for now");
+});
+
 test("Traducir: el analizador de HTML lee entidades, etiquetas vacías y texto crudo", () => {
   const arbol = traducir.analizar('<p class="x">M&amp;M <b>rico</b><br>fin</p><script>if (a < b) x();</script><img alt="Logo &gt; nada">');
   const [p, script, img] = arbol.childNodes;

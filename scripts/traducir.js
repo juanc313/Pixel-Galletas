@@ -379,7 +379,9 @@ async function juntarSabores(motor, salida, url = API_SABORES) {
 // ---------- Juntar los textos del sitio ----------
 function juntarTextos(motor) {
   const salida = { textos: new Set(), conFormato: new Set(), precios: new Set(), plantillas: new Set() };
-  const paginas = fs.readdirSync(PUBLICO).filter((f) => f.endsWith(".html") && !EXCLUIDAS.has(f)).sort();
+  // Las de la raíz y las de cada sabor (public/s, scripts/paginas-sabores.py).
+  const paginas = [...fs.readdirSync(PUBLICO), ...fs.readdirSync(path.join(PUBLICO, "s")).map((f) => `s/${f}`)]
+    .filter((f) => f.endsWith(".html") && !EXCLUIDAS.has(f)).sort();
   for (const pagina of paginas) {
     const arbol = analizar(fs.readFileSync(path.join(PUBLICO, pagina), "utf8"));
     const titulo = buscarEtiqueta(arbol, "TITLE");

@@ -6,6 +6,15 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.19 · Parche «Selector de idioma»
+*26 de diciembre de 2026*
+
+- **Las páginas de sabor también en inglés:** respetan el idioma elegido en el
+  resto del sitio y tienen su propio botón ES/EN. Los precios dicen COP, para
+  que nadie los confunda con dólares.
+
+---
+
 ## 1.19.18 · Parche «Portales abiertos»
 *26 de diciembre de 2026*
 

@@ -15,6 +15,8 @@
 # El precio NO se escribe aquí: lo pone public/js/pagina-sabor.js desde el
 # catálogo, para que nunca quede uno viejo. Los ingredientes salen de la
 # descripción del catálogo; no agregues ninguno que no esté allá.
+# Si cambias un texto, su inglés va en public/i18n/en.json (npm run traducir, o
+# a mano); tests/idioma.test.js avisa si falta alguno.
 # El mensaje del pedido enlaza a la del primer sabor (pedidos.js).
 # Si agregas un sabor con foto a FOTOS (public/js/sabores.js), agrégalo aquí
 # también; la prueba tests/datos-y-foto-pedido.test.js avisa si falta.
@@ -82,10 +84,14 @@ def pagina(id_sabor, nombre, que_es, descripcion, como_es):
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="Galleta {e(nombre)}">
 <link rel="stylesheet" href="/css/pagina-sabor.css">
+<script src="/js/idioma.js"></script>
 <script type="module" src="/js/pagina-sabor.js"></script>
 </head>
 <body>
-<header><a href="/?directo=1">← Pixel Galletas</a></header>
+<header>
+<a href="/?directo=1">← Pixel Galletas</a>
+<button type="button" class="btn-idioma" data-idioma-boton data-actual="es" translate="no" aria-label="ES EN: idioma español, cambiar a inglés" title="Switch to English"><span lang="es">ES</span> <span lang="en">EN</span></button>
+</header>
 <main>
 <img class="foto" src="/img/sabores/og/{id_sabor}.jpg" alt="Galleta {e(nombre)}" width="600" height="600">
 <h1>{e(nombre)}</h1>
