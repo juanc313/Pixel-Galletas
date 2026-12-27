@@ -29,6 +29,8 @@ function enlaceInterno(evento) {
   if (!enlace || (enlace.target && enlace.target !== "_self") || enlace.hasAttribute("download")) return null;
   const url = new URL(enlace.href, location.href);
   if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return null;
+  // Las páginas de sabor tienen su propia hoja de estilos: se abren completas.
+  if (url.pathname.startsWith("/s/")) return null;
   // Ancla dentro de la misma página: el navegador ya se encarga.
   if (url.pathname === location.pathname && url.search === location.search && url.hash) {
     const existe = document.getElementById(decodeURIComponent(url.hash.slice(1)));

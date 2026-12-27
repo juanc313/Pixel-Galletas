@@ -969,6 +969,7 @@ section:not(.tarjeta) > .etiqueta::after { content: ""; flex: 1 1 auto; height: 
   padding: var(--s-2) var(--s-4); font-size: var(--t-base); white-space: nowrap; }
 .producto > .acciones { grid-area: acciones; }
 .producto strong { display: block; margin-bottom: var(--s-1); font-family: var(--titulos); font-size: var(--t-xl); line-height: 1.15; }
+.producto strong a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .producto br { display: none; }
 .producto small { display: block; font-size: var(--t-sm); line-height: 1.45; color: var(--suave); }
 

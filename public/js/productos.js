@@ -307,7 +307,14 @@ class ProductosVista {
     }
     const info = document.createElement("div");
     const nombre = document.createElement("strong");
-    nombre.textContent = p.nombre;
+    // Los sabores con foto tienen página propia (scripts/paginas-sabores.py): el
+    // nombre lleva a ella. Los que cree el admin quedan como texto.
+    if (FOTOS.has(li.dataset.sabor)) {
+      const enlace = document.createElement("a");
+      enlace.href = `/s/${li.dataset.sabor}.html`;
+      enlace.textContent = p.nombre;
+      nombre.append(enlace);
+    } else nombre.textContent = p.nombre;
     info.append(nombre);
     // La descripción solo entra si existe: un producto sin descripción (por
     // ejemplo uno creado desde el panel sin rellenarla) no deja una línea

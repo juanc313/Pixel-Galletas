@@ -27,6 +27,17 @@ test.describe("Tienda", () => {
     await expect(page.locator("#mini-carrito-resumen")).toContainText("2 galletas");
   });
 
+  test("el nombre de la galleta abre su página completa y se puede volver a pedir", async ({ page }) => {
+    await page.goto("/?directo=1");
+    await page.locator("#lista-productos .producto strong a").first().click();
+    await expect(page).toHaveURL(/\/s\/[a-z-]+\.html$/);
+    await expect(page.locator("#precio")).toContainText("por galleta");
+    // Carga completa: no queda nada de la portada mezclado con esta página.
+    await expect(page.locator("header.barra")).toHaveCount(0);
+    await page.getByRole("link", { name: "Pedir en Pixel Galletas" }).click();
+    await expect(page.locator("#lista-productos .btn-agregar").first()).toBeVisible();
+  });
+
   test("hacer un pedido y consultar su estado", async ({ page }) => {
     await page.goto("/?directo=1#catalogo");
     await page.locator(".btn-agregar").first().click();

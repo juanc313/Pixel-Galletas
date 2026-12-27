@@ -6,6 +6,15 @@ parches (1.10.1, 1.10.2…).
 
 ---
 
+## 1.19.18 · Parche «Portales abiertos»
+*26 de diciembre de 2026*
+
+- **El nombre de cada galleta abre su página:** en el catálogo, tocar el nombre
+  lleva a la página del sabor, con su descripción y cómo pedirla. También le
+  muestra a Google el camino desde la portada.
+
+---
+
 ## 1.19.17 · Parche «Mapa del tesoro»
 *26 de diciembre de 2026*
 
